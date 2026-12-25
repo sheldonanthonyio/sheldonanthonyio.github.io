@@ -1,1 +1,1026 @@
-Welcome To Sheldon Anthony IO
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sheldon Anthony IO — Engineering Clarity for the Agentic Era</title>
+    <meta name="description" content="Technology consulting, Agentic AI orchestration, enterprise Java/Spring Boot, Angular, Flutter, DSLMs, GEO, and commercial guest Wi-Fi / Rain 5G infrastructure from Johannesburg, South Africa.">
+
+    <!-- Google Fonts: Syne (Display), Inter (Prose), JetBrains Mono (Metadata) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Syne', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        lime: {
+                            acid: '#D4FF00',
+                            dim: '#B8E000',
+                        },
+                        obsidian: {
+                            950: '#070708',
+                            900: '#0A0A0B',
+                            850: '#101013',
+                            800: '#141417',
+                            700: '#1D1D22',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Theme Tokens via CSS Custom Properties */
+        :root {
+            --bg-primary: #F7F7F5;
+            --bg-surface: #FFFFFF;
+            --bg-elevated: #EFEFEA;
+            --border-subtle: rgba(10, 10, 11, 0.1);
+            --border-strong: rgba(10, 10, 11, 0.22);
+            --text-primary: #0A0A0B;
+            --text-secondary: #4A4A52;
+            --text-muted: #71717A;
+            --accent: #0A0A0B;
+            --accent-highlight: #D4FF00;
+            --pill-glass: rgba(255, 255, 255, 0.78);
+            --grain-opacity: 0.03;
+        }
+
+        html.dark {
+            --bg-primary: #0A0A0B;
+            --bg-surface: #141417;
+            --bg-elevated: #1A1A1F;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.18);
+            --text-primary: #F4F4F5;
+            --text-secondary: #A1A1AA;
+            --text-muted: #71717A;
+            --accent: #D4FF00;
+            --accent-highlight: #D4FF00;
+            --pill-glass: rgba(16, 16, 19, 0.74);
+            --grain-opacity: 0.04;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle Tactile Noise / Grain Overlay */
+        .grain-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: var(--grain-opacity);
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Acid Lime Text Selection */
+        ::selection {
+            background-color: #D4FF00;
+            color: #0A0A0B;
+        }
+
+        /* Surface Cards */
+        .surface-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.28s ease,
+                        box-shadow 0.32s ease,
+                        background-color 0.35s ease;
+        }
+        .surface-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-strong);
+            box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.45);
+        }
+        html.dark .surface-card:hover {
+            border-color: rgba(212, 255, 0, 0.38);
+            box-shadow: 0 20px 45px -20px rgba(212, 255, 0, 0.08);
+        }
+
+        /* Glassmorphic Floating Pill Header */
+        .glass-pill {
+            background: var(--pill-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Typographic Accent Underline */
+        .lime-underline {
+            position: relative;
+            display: inline-block;
+            z-index: 1;
+        }
+        .lime-underline::after {
+            content: '';
+            position: absolute;
+            left: -2px;
+            right: -2px;
+            bottom: 0.06em;
+            height: 0.22em;
+            background-color: #D4FF00;
+            z-index: -1;
+            transform: skewX(-8deg);
+            opacity: 0.9;
+        }
+        html.dark .lime-underline::after {
+            opacity: 0.85;
+            height: 0.14em;
+        }
+
+        /* Kinetic Marquee Ticker */
+        .ticker-wrap {
+            overflow: hidden;
+            white-space: nowrap;
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+        }
+        .ticker-track {
+            display: inline-flex;
+            align-items: center;
+            animation: marquee 32s linear infinite;
+        }
+        .ticker-wrap:hover .ticker-track {
+            animation-play-state: paused;
+        }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Filter Pill States */
+        .filter-pill {
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-surface);
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+        .filter-pill:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
+        }
+        .filter-pill.active {
+            background: #D4FF00;
+            color: #0A0A0B;
+            border-color: #D4FF00;
+            font-weight: 600;
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Modal Transitions */
+        .modal-backdrop {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+        }
+        .modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-sheet {
+            transform: translateY(28px) scale(0.985);
+            opacity: 0;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+        }
+        .modal-backdrop.open .modal-sheet {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        /* Long-form Article Prose */
+        .article-prose p {
+            margin-bottom: 1.35rem;
+            line-height: 1.85;
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+        }
+        .article-prose h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-top: 2.25rem;
+            margin-bottom: 0.85rem;
+            letter-spacing: -0.02em;
+        }
+        .article-prose ul {
+            list-style: none;
+            padding: 0;
+            margin: 1.25rem 0 1.75rem;
+            display: grid;
+            gap: 0.75rem;
+        }
+        .article-prose li {
+            position: relative;
+            padding-left: 1.5rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+        }
+        .article-prose li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #D4FF00;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+        }
+        html:not(.dark) .article-prose li::before {
+            color: #0A0A0B;
+        }
+        .article-prose .callout-box {
+            background: var(--bg-elevated);
+            border-left: 3px solid #D4FF00;
+            padding: 1.25rem 1.4rem;
+            border-radius: 0.75rem;
+            margin: 1.75rem 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.86rem;
+            line-height: 1.7;
+            color: var(--text-primary);
+        }
+        .article-prose pre {
+            background: #070708;
+            color: #E4E4E7;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.82rem;
+            line-height: 1.65;
+            margin: 1.5rem 0;
+        }
+
+        /* Subtle Acid Glow */
+        .hero-glow {
+            position: absolute;
+            width: 520px;
+            height: 520px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(212, 255, 0, 0.14) 0%, rgba(212, 255, 0, 0) 68%);
+            filter: blur(48px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        html:not(.dark) .hero-glow {
+            opacity: 0.35;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+
+    <!-- Tactile Grain Overlay -->
+    <div class="grain-overlay" aria-hidden="true"></div>
+
+    <!-- 1. FLOATING GLASSMORPHIC PILL HEADER -->
+    <header class="fixed top-4 left-0 right-0 z-40 px-4 sm:px-6 flex justify-center pointer-events-none">
+        <nav class="glass-pill pointer-events-auto w-full max-w-4xl rounded-full px-3 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between shadow-2xl shadow-black/15">
+            <!-- Monogram -->
+            <a href="#" class="flex items-center gap-2.5 group pl-1">
+                <span class="w-8 h-8 rounded-full bg-[#D4FF00] text-[#0A0A0B] font-mono text-xs font-bold flex items-center justify-center tracking-tighter group-hover:scale-105 transition-transform">
+                    SA
+                </span>
+                <span class="font-display font-bold text-sm sm:text-base tracking-tight" style="color: var(--text-primary);">
+                    SA<span class="opacity-45">.IO</span>
+                </span>
+            </a>
+
+            <!-- Desktop Minimal Links -->
+            <div class="hidden md:flex items-center gap-7 text-xs font-mono uppercase tracking-wider" style="color: var(--text-secondary);">
+                <a href="#insights" class="hover:text-[#D4FF00] transition-colors">Insights</a>
+                <a href="#capabilities" class="hover:text-[#D4FF00] transition-colors">Capabilities</a>
+                <a href="#lab" class="hover:text-[#D4FF00] transition-colors">Lab</a>
+                <a href="#about" class="hover:text-[#D4FF00] transition-colors">About</a>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center gap-2">
+                <!-- Dark / Light Mode Toggle -->
+                <button id="theme-toggle" type="button" aria-label="Toggle Dark or Light Mode" class="w-9 h-9 rounded-full flex items-center justify-center border border-transparent hover:border-[#D4FF00]/50 transition-colors" style="background: var(--bg-elevated); color: var(--text-primary);">
+                    <!-- Sun Icon (shown in dark mode) -->
+                    <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                    </svg>
+                    <!-- Moon Icon (shown in light mode) -->
+                    <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+
+                <!-- High-Contrast CTA Pill -->
+                <a href="#contact" class="px-4 py-2 rounded-full bg-[#D4FF00] text-[#0A0A0B] font-mono text-xs font-semibold tracking-tight hover:bg-[#b8e000] transition-colors whitespace-nowrap">
+                    Let's Talk
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="relative">
+        <!-- 2. GIANT EDITORIAL HERO + KINETIC TICKER -->
+        <section class="relative pt-32 pb-12 sm:pt-44 sm:pb-16 px-5 sm:px-8 overflow-hidden">
+            <div class="hero-glow -top-24 -right-24"></div>
+            <div class="max-w-6xl mx-auto relative z-10">
+                <!-- Eyebrow -->
+                <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-widest mb-8" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-secondary);">
+                    <span class="w-2 h-2 rounded-full bg-[#D4FF00] animate-pulse"></span>
+                    Johannesburg, ZA &middot; Est. 20+ Yrs Enterprise Practice
+                </div>
+
+                <!-- Oversized Brutalist-Editorial Headline -->
+                <h1 class="font-display font-extrabold text-[2.85rem] sm:text-7xl lg:text-[5.8rem] leading-[0.96] tracking-[-0.04em] max-w-5xl mb-8" style="color: var(--text-primary);">
+                    Engineering <span class="lime-underline italic font-bold">clarity</span> for the agentic era.
+                </h1>
+
+                <!-- Concise Subheadline -->
+                <p class="text-base sm:text-xl leading-relaxed max-w-2xl mb-10 font-light" style="color: var(--text-secondary);">
+                    Independent briefings, architecture audits, and production builds spanning <strong style="color: var(--text-primary);" class="font-medium">Java, Spring Boot, Angular, Flutter, Agentic AI</strong>, and commercial <strong style="color: var(--text-primary);" class="font-medium">Wi-Fi / Rain 5G</strong> infrastructure.
+                </p>
+
+                <!-- 3 Clickable Dated Research Briefing Pills -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <span class="font-mono text-[11px] uppercase tracking-widest mr-1" style="color: var(--text-muted);">Jump to briefing:</span>
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="openArticle('agentic-orchestration')" class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-mono text-xs transition-all hover:border-[#D4FF00]" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                            <span class="text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent px-1.5 py-0.5 rounded font-semibold">DEC 2026</span>
+                            <span>Agentic AI Orchestration</span>
+                            <span class="opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">→</span>
+                        </button>
+                        <button onclick="openArticle('dslms-vs-frontier')" class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-mono text-xs transition-all hover:border-[#D4FF00]" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                            <span class="text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent px-1.5 py-0.5 rounded font-semibold">NOV 2026</span>
+                            <span>DSLMs &amp; GEO Strategy</span>
+                            <span class="opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">→</span>
+                        </button>
+                        <button onclick="openArticle('waver-rain5g')" class="group inline-flex items-center gap-2 px-3.5 py-2 rounded-full font-mono text-xs transition-all hover:border-[#D4FF00]" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                            <span class="text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent px-1.5 py-0.5 rounded font-semibold">OCT 2026</span>
+                            <span>WAVER Wi-Fi &amp; Rain 5G</span>
+                            <span class="opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Kinetic Marquee Ticker -->
+        <div class="ticker-wrap py-3.5 my-4 select-none" aria-hidden="true">
+            <div class="ticker-track font-mono text-xs tracking-[0.22em] uppercase" style="color: var(--text-secondary);">
+                <span class="mx-6">AGENTIC AI ORCHESTRATION <span class="text-[#D4FF00] mx-3">//</span></span>
+                <span class="mx-6">SPRING BOOT &amp; ANGULAR <span class="text-[#D4FF00] mx-3">//</span></span>
+                <span class="mx-6">DSLMs &amp; GEO <span class="text-[#D4FF00] mx-3">//</span></span>
+                <span class="mx-6">FLUTTER MOBILE <span class="text-[#D4FF00] mx-3">//</span></span>
+                <span class="mx-6">WAVER WI-FI &amp; 5G <span class="text-[#D4FF00] mx-3">//</span></span>
+                <span class="mx-6">JOHANNESBURG <span class="text-[#D4FF00] mx-3">//</span></span>
+                <!-- Duplicate for seamless loop -->
+                <span class="mx-6">AGENTIC AI ORCHESTRATION <span class="text-[#D4FF00] mx-3">//</span></span>
+                <span class="mx-6">SPRING BOOT &amp; ANGULAR <span class="text-[#D4FF00] mx-3">//</span></span>
+                <span class="mx-6">DSLMs &amp; GEO <span class="text-[#D4FF00] mx-3">//</span></span>
+                <span class="mx-6">FLUTTER MOBILE <span class="text-[#D4FF00] mx-3">//</span></span>
+                <span class="mx-6">WAVER WI-FI &amp; 5G <span class="text-[#D4FF00] mx-3">//</span></span>
+                <span class="mx-6">JOHANNESBURG <span class="text-[#D4FF00] mx-3">//</span></span>
+            </div>
+        </div>
+
+        <!-- 3. ASYMMETRIC BENTO GRID INSIGHTS FEED (THE BLOG) -->
+        <section id="insights" class="py-16 sm:py-24 px-5 sm:px-8 max-w-6xl mx-auto">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal">
+                <div>
+                    <span class="font-mono text-xs uppercase tracking-[0.2em] text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent px-2 py-0.5 rounded inline-block mb-3">
+                        01 / Field Notes &amp; Briefings
+                    </span>
+                    <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight" style="color: var(--text-primary);">
+                        Latest Insights
+                    </h2>
+                </div>
+
+                <!-- Interactive Category Filter Pills -->
+                <div class="flex flex-wrap gap-2" id="category-filters" role="tablist" aria-label="Filter insights by category">
+                    <button class="filter-pill active px-4 py-2 rounded-full font-mono text-xs" data-category="All">All</button>
+                    <button class="filter-pill px-4 py-2 rounded-full font-mono text-xs" data-category="Agentic AI & Strategy">Agentic AI &amp; Strategy</button>
+                    <button class="filter-pill px-4 py-2 rounded-full font-mono text-xs" data-category="Software Engineering">Software Engineering</button>
+                    <button class="filter-pill px-4 py-2 rounded-full font-mono text-xs" data-category="Infrastructure & Wi-Fi">Infrastructure &amp; Wi-Fi</button>
+                    <button class="filter-pill px-4 py-2 rounded-full font-mono text-xs" data-category="Essays">Essays</button>
+                </div>
+            </div>
+
+            <!-- Asymmetric Bento Grid -->
+            <div id="bento-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 auto-rows-fr">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </section>
+
+        <!-- 4. INTERACTIVE CAPABILITIES BENTO -->
+        <section id="capabilities" class="py-16 sm:py-20 px-5 sm:px-8 max-w-6xl mx-auto">
+            <div class="mb-10 reveal">
+                <span class="font-mono text-xs uppercase tracking-[0.2em] text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent px-2 py-0.5 rounded inline-block mb-3">
+                    02 / Practice Areas
+                </span>
+                <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-tight" style="color: var(--text-primary);">
+                    Core Capabilities
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Capability 1 -->
+                <div class="surface-card rounded-2xl p-8 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="font-mono text-xs px-2.5 py-1 rounded-full" style="background: var(--bg-elevated); color: var(--text-secondary);">CAP — 01</span>
+                            <svg class="w-6 h-6 text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent rounded p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl mb-3 tracking-tight" style="color: var(--text-primary);">
+                            Custom Software Engineering
+                        </h3>
+                        <p class="text-sm leading-relaxed mb-6" style="color: var(--text-secondary);">
+                            Resilient, high-throughput platforms engineered with enterprise Java, Spring Boot, Angular, and cross-platform Flutter mobile apps—built without unnecessary microservice sprawl.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-5 border-t" style="border-color: var(--border-subtle);">
+                        <span class="font-mono text-[11px] px-2.5 py-1 rounded" style="background: var(--bg-elevated); color: var(--text-secondary);">Java / Spring Boot</span>
+                        <span class="font-mono text-[11px] px-2.5 py-1 rounded" style="background: var(--bg-elevated); color: var(--text-secondary);">Angular 18+</span>
+                        <span class="font-mono text-[11px] px-2.5 py-1 rounded" style="background: var(--bg-elevated); color: var(--text-secondary);">Flutter</span>
+                    </div>
+                </div>
+
+                <!-- Capability 2 -->
+                <div class="surface-card rounded-2xl p-8 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="font-mono text-xs px-2.5 py-1 rounded-full" style="background: var(--bg-elevated); color: var(--text-secondary);">CAP — 02</span>
+                            <svg class="w-6 h-6 text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent rounded p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl mb-3 tracking-tight" style="color: var(--text-primary);">
+                            AI-Native Strategy
+                        </h3>
+                        <p class="text-sm leading-relaxed mb-6" style="color: var(--text-secondary);">
+                            Moving from experimental prompts to deterministic Agentic AI orchestration, private Domain-Specific Language Models (DSLMs), and Generative Engine Optimization (GEO) authority.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-5 border-t" style="border-color: var(--border-subtle);">
+                        <span class="font-mono text-[11px] px-2.5 py-1 rounded" style="background: var(--bg-elevated); color: var(--text-secondary);">Agentic AI</span>
+                        <span class="font-mono text-[11px] px-2.5 py-1 rounded" style="background: var(--bg-elevated); color: var(--text-secondary);">DSLMs</span>
+                        <span class="font-mono text-[11px] px-2.5 py-1 rounded" style="background: var(--bg-elevated); color: var(--text-secondary);">GEO Audits</span>
+                    </div>
+                </div>
+
+                <!-- Capability 3 -->
+                <div class="surface-card rounded-2xl p-8 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <span class="font-mono text-xs px-2.5 py-1 rounded-full" style="background: var(--bg-elevated); color: var(--text-secondary);">CAP — 03</span>
+                            <svg class="w-6 h-6 text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent rounded p-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-display font-bold text-2xl mb-3 tracking-tight" style="color: var(--text-primary);">
+                            Connectivity &amp; Hardware
+                        </h3>
+                        <p class="text-sm leading-relaxed mb-6" style="color: var(--text-secondary);">
+                            Resilient Rain 5G commercial setups, WAVER SmartOne G-Series Hotspot Gateways for guest Wi-Fi, plus deep Website UX &amp; Technical Audits to eliminate conversion bottlenecks.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-5 border-t" style="border-color: var(--border-subtle);">
+                        <span class="font-mono text-[11px] px-2.5 py-1 rounded" style="background: var(--bg-elevated); color: var(--text-secondary);">Rain 5G</span>
+                        <span class="font-mono text-[11px] px-2.5 py-1 rounded" style="background: var(--bg-elevated); color: var(--text-secondary);">WAVER SmartOne</span>
+                        <span class="font-mono text-[11px] px-2.5 py-1 rounded" style="background: var(--bg-elevated); color: var(--text-secondary);">UX Audits</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. INTERACTIVE NOTE / MICRO-ESSAY STRIP (THE LAB) -->
+        <section id="lab" class="py-12 sm:py-16 px-5 sm:px-8 max-w-6xl mx-auto">
+            <div class="surface-card rounded-3xl p-8 sm:p-12 lg:p-14 relative overflow-hidden reveal">
+                <div class="absolute top-0 right-0 w-72 h-72 bg-[#D4FF00]/10 blur-3xl rounded-full pointer-events-none"></div>
+                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-3 flex flex-col items-start gap-3">
+                        <span class="px-3 py-1 rounded-full bg-[#D4FF00] text-[#0A0A0B] font-mono text-[11px] font-bold uppercase tracking-wider">
+                            Lab Note <span id="note-index">01 / 03</span>
+                        </span>
+                        <span class="font-mono text-xs" style="color: var(--text-muted);" id="note-tag">CRAFTSMANSHIP</span>
+                    </div>
+
+                    <div class="lg:col-span-6">
+                        <blockquote id="note-quote" class="font-display font-bold text-2xl sm:text-3xl leading-snug tracking-tight transition-opacity duration-300" style="color: var(--text-primary);">
+                            “Software longevity is rarely defeated by missing features. It is defeated by premature cleverness and unowned complexity.”
+                        </blockquote>
+                        <p id="note-context" class="mt-4 text-sm leading-relaxed transition-opacity duration-300" style="color: var(--text-secondary);">
+                            On choosing modular Spring Boot monoliths and human-readable architecture over hype-driven rewrites.
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-3 flex lg:justify-end">
+                        <button id="cycle-note-btn" type="button" class="inline-flex items-center gap-2 px-5 py-3 rounded-full font-mono text-xs font-semibold transition-all hover:scale-105 active:scale-95" style="background: var(--bg-elevated); border: 1px solid var(--border-strong); color: var(--text-primary);">
+                            <span>Next Micro-Essay</span>
+                            <span class="text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent px-1 rounded">↻</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. FOUNDER & CONTACT SPLIT -->
+        <section id="about" class="py-16 sm:py-24 px-5 sm:px-8 max-w-6xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Founder Card -->
+                <div class="lg:col-span-5 surface-card rounded-3xl p-8 sm:p-10 flex flex-col justify-between reveal">
+                    <div>
+                        <div class="flex items-center gap-4 mb-8">
+                            <div class="w-16 h-16 rounded-2xl bg-[#D4FF00] text-[#0A0A0B] font-display font-extrabold text-2xl flex items-center justify-center shadow-lg">
+                                SA
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-xl" style="color: var(--text-primary);">Sheldon Anthony</h3>
+                                <p class="font-mono text-xs" style="color: var(--text-muted);">Founder &amp; Managing Director</p>
+                            </div>
+                        </div>
+
+                        <span class="font-mono text-[11px] uppercase tracking-widest block mb-3" style="color: var(--text-muted);">Johannesburg, South Africa</span>
+                        <p class="text-sm sm:text-base leading-relaxed mb-5" style="color: var(--text-secondary);">
+                            With <strong style="color: var(--text-primary);" class="font-medium">20+ years in enterprise software engineering</strong>, IT infrastructure, and systems architecture, Sheldon founded <strong style="color: var(--text-primary);" class="font-medium">Sheldon Anthony IO</strong> to give leaders direct access to senior engineering judgment—without agency layers or buzzword theater.
+                        </p>
+                        <p class="text-sm leading-relaxed" style="color: var(--text-secondary);">
+                            Every briefing published here is distilled from active production builds across South Africa and global remote engagements.
+                        </p>
+                    </div>
+
+                    <div class="mt-8 pt-6 border-t flex flex-wrap gap-3 font-mono text-xs" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+                        <a href="https://www.sheldonanthonyio.com" target="_blank" rel="noopener" class="hover:text-[#D4FF00] transition-colors">www.sheldonanthonyio.com</a>
+                        <span class="opacity-30">&bull;</span>
+                        <a href="https://x.com/sheldonanthonyio7" target="_blank" rel="noopener" class="hover:text-[#D4FF00] transition-colors">@sheldonanthonyio7</a>
+                    </div>
+                </div>
+
+                <!-- Contact & Newsletter Split -->
+                <div id="contact" class="lg:col-span-7 flex flex-col gap-6 reveal">
+                    <!-- Project Inquiry Form -->
+                    <div class="surface-card rounded-3xl p-8 sm:p-10">
+                        <span class="font-mono text-xs uppercase tracking-[0.2em] text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent px-2 py-0.5 rounded inline-block mb-3">
+                            03 / Start a Conversation
+                        </span>
+                        <h2 class="font-display font-bold text-2xl sm:text-3xl mb-6" style="color: var(--text-primary);">
+                            Project Inquiry
+                        </h2>
+
+                        <form id="inquiry-form" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <input type="text" required placeholder="Your Name" class="w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#D4FF00]" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                                <input type="email" required placeholder="Work Email" class="w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#D4FF00]" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                            </div>
+                            <select class="w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#D4FF00]" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                                <option>Custom Software (Java / Spring Boot / Angular / Flutter)</option>
+                                <option>Agentic AI Orchestration / DSLMs / GEO</option>
+                                <option>WAVER SmartOne Wi-Fi / Rain 5G Setup</option>
+                                <option>Website UX &amp; Technical Audit</option>
+                            </select>
+                            <textarea rows="3" required placeholder="Tell us about your objective, timeline, or technical bottleneck..." class="w-full px-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#D4FF00]" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);"></textarea>
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                                <button type="submit" class="px-7 py-3 rounded-full bg-[#D4FF00] text-[#0A0A0B] font-mono text-xs font-bold uppercase tracking-wider hover:bg-[#b8e000] transition-colors">
+                                    Transmit Brief →
+                                </button>
+                                <span id="inquiry-success" class="hidden font-mono text-xs text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent px-3 py-1 rounded">
+                                    ✓ Brief received. Expect a reply within 24h.
+                                </span>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Direct Briefing Newsletter -->
+                    <div class="surface-card rounded-3xl p-7 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                        <div class="max-w-xs">
+                            <h3 class="font-display font-bold text-lg mb-1" style="color: var(--text-primary);">Direct Briefing Newsletter</h3>
+                            <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">Monthly field notes on software economics &amp; Agentic AI. Zero noise.</p>
+                        </div>
+                        <form id="newsletter-form" class="flex-1 flex flex-col sm:flex-row gap-2.5">
+                            <input type="email" required placeholder="you@company.co.za" class="flex-1 px-4 py-2.5 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-[#D4FF00]" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                            <button type="submit" class="px-5 py-2.5 rounded-full font-mono text-xs font-semibold whitespace-nowrap transition-colors" style="background: var(--text-primary); color: var(--bg-primary);">
+                                Subscribe
+                            </button>
+                        </form>
+                        <div id="newsletter-success" class="hidden font-mono text-xs text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent px-3 py-1 rounded">
+                            ✓ You're on the dispatch list.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER WITH AD-FREE BADGE -->
+    <footer class="border-t py-10 px-5 sm:px-8" style="border-color: var(--border-subtle);">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-5 text-xs font-mono" style="color: var(--text-muted);">
+            <div class="flex flex-col sm:flex-row items-center gap-3">
+                <span>&copy; 2026 Sheldon Anthony IO (Pty) Ltd</span>
+                <span class="hidden sm:inline opacity-30">|</span>
+                <span>Johannesburg, South Africa</span>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-secondary);">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#D4FF00]"></span>
+                Ad-Free &bull; Zero-Tracker Architecture
+            </div>
+        </div>
+    </footer>
+
+    <!-- PERSISTENT FLOATING "CONNECT" PILL -->
+    <a href="#contact" class="fixed bottom-5 right-5 z-30 glass-pill inline-flex items-center gap-2 px-4 py-2.5 rounded-full font-mono text-xs font-semibold shadow-xl hover:scale-105 transition-transform" style="color: var(--text-primary);">
+        <span class="w-2 h-2 rounded-full bg-[#D4FF00]"></span>
+        Connect
+    </a>
+
+    <!-- GLASSMORPHIC FULL-ARTICLE READING MODAL -->
+    <div id="article-modal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-sheet relative w-full max-w-3xl max-h-[92vh] rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+            <!-- Live Scroll Reading-Progress Bar -->
+            <div class="h-1 w-full" style="background: var(--bg-elevated);">
+                <div id="reading-progress" class="h-full bg-[#D4FF00] w-0 transition-[width] duration-75"></div>
+            </div>
+
+            <!-- Modal Top Bar -->
+            <div class="px-6 sm:px-9 py-4 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
+                <div class="flex items-center gap-3 font-mono text-xs">
+                    <span id="modal-category" class="px-2.5 py-1 rounded-full bg-[#D4FF00] text-[#0A0A0B] font-semibold"></span>
+                    <span id="modal-readtime" style="color: var(--text-muted);"></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="copy-link-btn" type="button" class="px-3 py-1.5 rounded-full font-mono text-[11px] transition-colors hover:border-[#D4FF00]" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-primary);">
+                        Copy Link
+                    </button>
+                    <button id="close-modal-btn" type="button" aria-label="Close briefing" class="w-8 h-8 rounded-full flex items-center justify-center hover:bg-[#D4FF00] hover:text-[#0A0A0B] transition-colors" style="background: var(--bg-elevated); color: var(--text-primary);">
+                        ✕
+                    </button>
+                </div>
+            </div>
+
+            <!-- Scrollable Article Content -->
+            <div id="modal-scroll-area" class="px-6 sm:px-10 py-8 sm:py-10 overflow-y-auto flex-1">
+                <div id="modal-date" class="font-mono text-xs uppercase tracking-widest mb-3" style="color: var(--text-muted);"></div>
+                <h2 id="modal-title" class="font-display font-extrabold text-3xl sm:text-4xl leading-tight tracking-tight mb-6" style="color: var(--text-primary);"></h2>
+                <div class="flex items-center gap-3 pb-6 mb-8 border-b" style="border-color: var(--border-subtle);">
+                    <div class="w-9 h-9 rounded-full bg-[#D4FF00] text-[#0A0A0B] font-display font-bold text-sm flex items-center justify-center">SA</div>
+                    <div>
+                        <p class="text-sm font-medium" style="color: var(--text-primary);">Sheldon Anthony</p>
+                        <p class="font-mono text-[11px]" style="color: var(--text-muted);">Sheldon Anthony IO &middot; Johannesburg</p>
+                    </div>
+                </div>
+                <div id="modal-body" class="article-prose"></div>
+            </div>
+
+            <!-- Modal Footer with Next Article -->
+            <div class="px-6 sm:px-9 py-4 border-t flex items-center justify-between gap-4" style="border-color: var(--border-subtle); background: var(--bg-elevated);">
+                <span class="font-mono text-[11px]" style="color: var(--text-muted);">Ad-Free Briefing &middot; ESC to close</span>
+                <button id="next-article-btn" type="button" class="px-4 py-2 rounded-full bg-[#D4FF00] text-[#0A0A0B] font-mono text-xs font-bold hover:bg-[#b8e000] transition-colors">
+                    Next Briefing →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. ARTICLES DATA (Asymmetric Bento Grid)
+        // ============================================================
+        const articles = [
+            {
+                id: 'agentic-orchestration',
+                layout: 'hero', // 2-column feature card
+                category: 'Agentic AI & Strategy',
+                date: 'DEC 18, 2026',
+                readTime: '9 MIN READ',
+                title: 'Architecting Agentic AI Orchestration for Enterprise Java & Cloud Ecosystems',
+                excerpt: 'Moving beyond brittle single-prompt wrappers: a production blueprint for deterministic state machines, human-in-the-loop checkpoints, and auditable tool execution inside Spring Boot.',
+                body: `
+                    <p>Most enterprise AI initiatives stall between prototype and production because they treat large language models as autonomous applications rather than probabilistic reasoning components inside deterministic systems.</p>
+                    <div class="callout-box">KEY TAKEAWAY: Wrap every LLM reasoning step inside a typed state machine. Use standard application code for known workflows; invoke agents only for synthesis, classification, or ambiguous routing.</div>
+                    <h3>Deterministic Guardrails in Spring Boot</h3>
+                    <p>You do not need to rewrite core enterprise platforms in Python to ship agentic workflows. Spring Boot orchestrators paired with transactional outbox patterns and strict JSON schema validation deliver auditability out of the box.</p>
+                    <pre><code>// Deterministic transition check
+if (proposal.riskScore() > THRESHOLD) {
+    workflow.transitionTo(State.AWAITING_HUMAN_APPROVAL);
+    auditLog.record(proposal.id(), "Escalated to reviewer");
+} else {
+    toolExecutor.dispatch(proposal.validatedPayload());
+}</code></pre>
+                    <ul>
+                        <li><strong>Scoped Tool Permissions:</strong> Grant agents narrow, idempotent API tools with explicit rate limits.</li>
+                        <li><strong>Full Observability:</strong> Capture prompt versions, latency, and token spend in your existing OpenTelemetry traces.</li>
+                        <li><strong>Graceful Fallbacks:</strong> Every automated flow must degrade cleanly to a manual queue when model confidence drops.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'dslms-vs-frontier',
+                layout: 'tall', // Tall portrait card
+                category: 'Agentic AI & Strategy',
+                date: 'NOV 24, 2026',
+                readTime: '7 MIN READ',
+                title: 'Why DSLMs & GEO Are Replacing Generic AI Playbooks in 2026',
+                excerpt: 'Smaller, domain-specific models slash inference bills while structured entity authority ensures AI answer engines cite your firm directly.',
+                body: `
+                    <p>Sending every internal support ticket or contract review to a massive frontier model is both expensive and unnecessary. Domain-Specific Language Models (DSLMs) trained or grounded tightly on your vertical routinely outperform generalists on consistency and privacy.</p>
+                    <h3>Winning Generative Engine Optimization (GEO)</h3>
+                    <p>Buyers increasingly ask AI assistants to shortlist consulting firms before visiting a search results page. Earning citations requires clear authorship, concrete architectural frameworks, and zero fluff.</p>
+                    <div class="callout-box">GEO CHECKLIST: Publish verifiable numbers, clear semantic HTML structure, named practitioners, and direct answers to procurement questions.</div>
+                `
+            },
+            {
+                id: 'spring-angular-flutter',
+                layout: 'standard',
+                category: 'Software Engineering',
+                date: 'NOV 05, 2026',
+                readTime: '6 MIN READ',
+                title: 'The Pragmatic Stack: Spring Boot, Angular Signals & Flutter',
+                excerpt: 'Why disciplined modular monoliths and shared API contracts outpace over-engineered microservice fleets for high-growth teams.',
+                body: `
+                    <p>Distributed systems tax every feature with network latency, eventual consistency bugs, and deployment friction. A modular Spring Boot monolith paired with Angular 18+ standalone components and Flutter mobile clients lets small senior teams ship enterprise-grade software rapidly.</p>
+                    <ul>
+                        <li>Enforce module boundaries at build time before ever splitting repositories.</li>
+                        <li>Share OpenAPI contracts across Angular web and Flutter mobile builds.</li>
+                        <li>Optimize payloads for real-world South African mobile network conditions.</li>
+                    </ul>
+                `
+            },
+            {
+                id: 'waver-rain5g',
+                layout: 'standard',
+                category: 'Infrastructure & Wi-Fi',
+                date: 'OCT 14, 2026',
+                readTime: '5 MIN READ',
+                title: 'Commercial Guest Wi-Fi Done Right: WAVER SmartOne & Rain 5G',
+                excerpt: 'Deploying POPIA-compliant captive portals with proper VLAN isolation and resilient 5G failover for hospitality and retail venues.',
+                body: `
+                    <p>Guest connectivity should feel effortless for visitors and invisible to your internal POS network. Combining Rain 5G commercial setups with WAVER SmartOne G-Series Hotspot Gateways delivers reliable bandwidth shaping, clean guest onboarding, and full legal compliance.</p>
+                    <div class="callout-box">INFRASTRUCTURE RULE: Never share a flat subnet between guest devices, payment terminals, and office workstations.</div>
+                `
+            },
+            {
+                id: 'ux-audits',
+                layout: 'standard',
+                category: 'Software Engineering',
+                date: 'SEP 22, 2026',
+                readTime: '6 MIN READ',
+                title: 'Website UX & Technical Audits: Fixing Silent Conversion Leaks',
+                excerpt: 'How Core Web Vitals, contrast ratios, and mobile thumb-zone ergonomics determine whether executive visitors actually inquire.',
+                body: `
+                    <p>B2B consulting websites lose trust quickly when they feel sluggish or cluttered. Our audits focus on measurable fundamentals: fast initial paints, legible typographic hierarchy, accessible dark/light contrast, and frictionless inquiry flows.</p>
+                `
+            },
+            {
+                id: 'essay-intention',
+                layout: 'standard',
+                category: 'Essays',
+                date: 'SEP 03, 2026',
+                readTime: '4 MIN READ',
+                title: 'On Ad-Free Architecture & Respecting Executive Attention',
+                excerpt: 'Why Sheldon Anthony IO ships zero cookie banners, zero trackers, and zero popups—because clarity is a competitive advantage.',
+                body: `
+                    <p>Modern business websites routinely sabotage their own authority with cookie walls, chat widgets, and aggressive newsletter overlays before a visitor reads a single sentence.</p>
+                    <p>We built this site on a simple premise: respect the reader's time, deliver dense signal quickly, and let clear engineering work speak for itself.</p>
+                `
+            }
+        ];
+
+        const quoteTileHTML = `
+            <div class="surface-card rounded-2xl p-7 flex flex-col justify-between bg-[#D4FF00] text-[#0A0A0B] border-[#D4FF00]" style="background-color: #D4FF00; color: #0A0A0B; border-color: #D4FF00;">
+                <span class="font-mono text-[11px] uppercase tracking-widest font-bold opacity-75">Aphorism // 2026</span>
+                <p class="font-display font-extrabold text-2xl sm:text-[1.65rem] leading-tight tracking-tight my-6">
+                    “Clarity is the rarest optimization in enterprise software.”
+                </p>
+                <span class="font-mono text-xs font-semibold">— Sheldon Anthony</span>
+            </div>
+        `;
+
+        const bentoGrid = document.getElementById('bento-grid');
+
+        function renderBento(category = 'All') {
+            const filtered = category === 'All'
+                ? articles
+                : articles.filter(a => a.category === category);
+
+            let html = '';
+            filtered.forEach((post, idx) => {
+                const isHero = category === 'All' && post.layout === 'hero';
+                const colSpan = isHero ? 'md:col-span-2 lg:col-span-2' : '';
+
+                html += `
+                    <article onclick="openArticle('${post.id}')" class="surface-card rounded-2xl p-7 sm:p-8 flex flex-col justify-between cursor-pointer ${colSpan} ${isHero ? 'min-h-[300px]' : ''}">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                                <span class="px-2.5 py-1 rounded-full font-mono text-[11px] font-medium" style="background: var(--bg-elevated); color: var(--text-primary); border: 1px solid var(--border-subtle);">
+                                    ${post.category}
+                                </span>
+                                <span class="font-mono text-[11px]" style="color: var(--text-muted);">${post.readTime}</span>
+                            </div>
+                            <h3 class="font-display font-bold ${isHero ? 'text-2xl sm:text-4xl' : 'text-xl sm:text-2xl'} leading-[1.15] tracking-tight mb-4" style="color: var(--text-primary);">
+                                ${post.title}
+                            </h3>
+                            <p class="text-sm leading-relaxed mb-6 ${isHero ? 'max-w-2xl text-base' : ''}" style="color: var(--text-secondary);">
+                                ${post.excerpt}
+                            </p>
+                        </div>
+                        <div class="flex items-center justify-between pt-4 border-t font-mono text-xs" style="border-color: var(--border-subtle);">
+                            <span style="color: var(--text-muted);">${post.date}</span>
+                            <span class="font-semibold text-[#D4FF00] bg-[#0A0A0B] dark:bg-transparent px-2 py-0.5 rounded inline-flex items-center gap-1">
+                                Read Briefing →
+                            </span>
+                        </div>
+                    </article>
+                `;
+
+                // Insert compact acid-lime quote tile in "All" view
+                if (category === 'All' && idx === 2) {
+                    html += quoteTileHTML;
+                }
+            });
+
+            bentoGrid.innerHTML = html;
+        }
+
+        renderBento('All');
+
+        // Filter Pills
+        document.querySelectorAll('#category-filters .filter-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                document.querySelectorAll('#category-filters .filter-pill').forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                renderBento(pill.dataset.category);
+            });
+        });
+
+        // ============================================================
+        // 2. GLASSMORPHIC ARTICLE READER MODAL & SCROLL PROGRESS
+        // ============================================================
+        const modal = document.getElementById('article-modal');
+        const scrollArea = document.getElementById('modal-scroll-area');
+        const progressBar = document.getElementById('reading-progress');
+        let currentArticleId = null;
+
+        function openArticle(id) {
+            const post = articles.find(a => a.id === id);
+            if (!post) return;
+            currentArticleId = id;
+
+            document.getElementById('modal-category').textContent = post.category;
+            document.getElementById('modal-readtime').textContent = post.readTime;
+            document.getElementById('modal-date').textContent = post.date;
+            document.getElementById('modal-title').textContent = post.title;
+            document.getElementById('modal-body').innerHTML = post.body;
+
+            scrollArea.scrollTop = 0;
+            progressBar.style.width = '0%';
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeArticle() {
+            modal.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        scrollArea.addEventListener('scroll', () => {
+            const maxScroll = scrollArea.scrollHeight - scrollArea.clientHeight;
+            const pct = maxScroll > 0 ? (scrollArea.scrollTop / maxScroll) * 100 : 100;
+            progressBar.style.width = Math.min(100, pct) + '%';
+        });
+
+        document.getElementById('close-modal-btn').addEventListener('click', closeArticle);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeArticle();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('open')) closeArticle();
+        });
+
+        // Next Briefing Button
+        document.getElementById('next-article-btn').addEventListener('click', () => {
+            const idx = articles.findIndex(a => a.id === currentArticleId);
+            const next = articles[(idx + 1) % articles.length];
+            openArticle(next.id);
+        });
+
+        // Copy Link Micro-Interaction
+        const copyBtn = document.getElementById('copy-link-btn');
+        copyBtn.addEventListener('click', () => {
+            const url = window.location.href.split('#')[0] + '#' + currentArticleId;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).catch(() => {});
+            }
+            const original = copyBtn.textContent;
+            copyBtn.textContent = 'Copied ✓';
+            setTimeout(() => copyBtn.textContent = original, 1600);
+        });
+
+        // ============================================================
+        // 3. INTERACTIVE MICRO-ESSAY / NOTE CYCLER
+        // ============================================================
+        const labNotes = [
+            {
+                index: '01 / 03',
+                tag: 'CRAFTSMANSHIP',
+                quote: '“Software longevity is rarely defeated by missing features. It is defeated by premature cleverness and unowned complexity.”',
+                context: 'On choosing modular Spring Boot monoliths and human-readable architecture over hype-driven rewrites.'
+            },
+            {
+                index: '02 / 03',
+                tag: 'AGENTIC AI',
+                quote: '“An AI workflow without deterministic boundaries is not automation—it is an unscheduled production incident.”',
+                context: 'Why every enterprise agent deserves typed tool schemas, explicit state transitions, and human sign-off.'
+            },
+            {
+                index: '03 / 03',
+                tag: 'HUMAN INTENTION',
+                quote: '“Zero trackers, zero popups, zero clutter. Respecting the reader’s attention is the fastest way to earn executive trust.”',
+                context: 'Design philosophy behind www.sheldonanthonyio.com and our client UX & technical audits.'
+            }
+        ];
+
+        let noteIdx = 0;
+        document.getElementById('cycle-note-btn').addEventListener('click', () => {
+            noteIdx = (noteIdx + 1) % labNotes.length;
+            const n = labNotes[noteIdx];
+            const quoteEl = document.getElementById('note-quote');
+            const ctxEl = document.getElementById('note-context');
+
+            quoteEl.style.opacity = '0';
+            ctxEl.style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('note-index').textContent = n.index;
+                document.getElementById('note-tag').textContent = n.tag;
+                quoteEl.textContent = n.quote;
+                ctxEl.textContent = n.context;
+                quoteEl.style.opacity = '1';
+                ctxEl.style.opacity = '1';
+            }, 180);
+        });
+
+        // ============================================================
+        // 4. DARK / LIGHT EDITORIAL MODE TOGGLE
+        // ============================================================
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // ============================================================
+        // 5. FORMS: INLINE CONFIRMATION STATES
+        // ============================================================
+        document.getElementById('inquiry-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('inquiry-success').classList.remove('hidden');
+            e.target.reset();
+        });
+
+        document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            document.getElementById('newsletter-success').classList.remove('hidden');
+            e.target.reset();
+        });
+
+        // ============================================================
+        // 6. INTERSECTION OBSERVER SCROLL REVEALS
+        // ============================================================
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
