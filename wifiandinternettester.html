@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sheldon Anthony IO — Wi-Fi &amp; Internet Speed Test</title>
+  <style>
+    /* ==========================================
+       1. Design Tokens & Reset (Zero External Deps)
+       ========================================== */
+    :root {
+      --bg-base: #0a0a0c;
+      --bg-panel: rgba(18, 18, 22, 0.88);
+      --bg-panel-solid: #121216;
+      --bg-subtle: rgba(255, 255, 255, 0.04);
+      --border-hairline: #26262e;
+      --border-hover: #3f3f4a;
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-cyan: #00e5ff;
+      --accent-cyan-soft: rgba(0, 229, 255, 0.14);
+      --accent-silver: #e4e4e7;
+      --accent-violet: #a78bfa;
+      --accent-amber: #fbbf24;
+      --accent-rose: #fb7185;
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.045) 0%, transparent 40%),
+        radial-gradient(circle at 82% 14%, rgba(0, 229, 255, 0.07) 0%, transparent 42%),
+        radial-gradient(circle at 50% 96%, rgba(167, 139, 250, 0.04) 0%, transparent 46%);
+      padding: 20px 16px 36px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ==========================================
+       2. Glass Panels & Common Controls
+       ========================================== */
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.85);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================
+       3. Header
+       ========================================== */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #141418;
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .dot.live { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
+    .dot.sim { background: var(--accent-amber); box-shadow: 0 0 8px rgba(251, 191, 36, 0.65); }
+    .dot.idle { background: #52525b; }
+    .dot.active { background: var(--accent-cyan); box-shadow: 0 0 10px rgba(0, 229, 255, 0.85); animation: pulse 1.2s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      font-family: inherit;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+      background: #1a1a20;
+    }
+
+    /* ==========================================
+       4. Main Dashboard
+       ========================================== */
+    .dashboard {
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .dashboard { padding: 30px 32px; }
+    }
+
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .phase-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: #0d0d10;
+      border: 1px solid var(--border-hairline);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+    }
+
+    .status-text {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================
+       5. SVG Speedometer Gauge
+       ========================================== */
+    .gauge-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .gauge-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 360 / 250;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .gauge-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .gauge-arc-active {
+      transition: stroke-dashoffset 0.16s ease-out;
+    }
+
+    .gauge-needle {
+      transform-origin: 180px 180px;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gauge-peak {
+      transform-origin: 180px 180px;
+      transition: transform 0.22s ease, opacity 0.2s ease;
+    }
+
+    .gauge-readout {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      width: 200px;
+    }
+
+    .gauge-value {
+      font-size: 2.8rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    @media (min-width: 640px) {
+      .gauge-value { font-size: 3.1rem; }
+    }
+
+    .gauge-unit-row {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.72rem;
+    }
+
+    .gauge-unit {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent-cyan);
+    }
+
+    .gauge-phase-sub {
+      color: var(--text-secondary);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 34px;
+      border-radius: var(--radius-lg);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #09090b;
+      background: #ffffff;
+      border: 1px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.22), 0 10px 24px -10px rgba(0, 0, 0, 0.8);
+      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #e6fbff;
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .fallback-banner {
+      display: none;
+      max-width: 480px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #fde68a;
+      font-size: 0.74rem;
+      text-align: center;
+    }
+
+    .fallback-banner.show {
+      display: block;
+    }
+
+    /* ==========================================
+       6. Metrics Grid
+       ========================================== */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .metrics-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    .metric-card {
+      background: #0e0e12;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .metric-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+    }
+
+    .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .metric-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .metric-value {
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .metric-value.cyan { color: var(--accent-cyan); }
+    .metric-value.violet { color: var(--accent-violet); }
+
+    .metric-unit {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .metric-sub {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================
+       7. Live Canvas Chart
+       ========================================== */
+    .chart-box {
+      background: #0c0c0f;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-secondary);
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 12px;
+      height: 2.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 180px;
+    }
+
+    #speedChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ==========================================
+       8. History Panel
+       ========================================== */
+    .history-panel {
+      padding: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .history-panel { padding: 24px 28px; }
+    }
+
+    .history-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .history-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .history-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-danger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: var(--accent-rose);
+      background: rgba(251, 113, 133, 0.1);
+      border: 1px solid rgba(251, 113, 133, 0.25);
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(251, 113, 133, 0.2);
+    }
+
+    .btn-danger:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th {
+      padding: 10px 12px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
+    }
+
+    .text-right { text-align: right; }
+
+    .mode-tag {
+      display: inline-flex;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .mode-tag.live {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .mode-tag.sim {
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .empty-history {
+      padding: 28px 12px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================
+       9. Speed Guide Modal
+       ========================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #121216;
+      border: 1px solid var(--border-hover);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.9);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .guide-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 0.8rem;
+    }
+
+    .guide-item:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .guide-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .guide-desc {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .guide-speed {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent-cyan);
+      white-space: nowrap;
+    }
+
+    /* ==========================================
+       10. Footer
+       ========================================== */
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .footer a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: color 0.2s;
+    }
+
+    .footer a:hover {
+      color: var(--text-primary);
+    }
+
+    .spin {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo-box" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <rect x="3" y="3" width="26" height="26" rx="6" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/>
+            <path d="M9 21.5L14 10.5L19 21.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M11.2 17.5H16.8" stroke="#00e5ff" stroke-width="2" stroke-linecap="round"/>
+            <path d="M22.5 10.5V21.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="22.5" cy="7.5" r="1.4" fill="#00e5ff"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">SHELDON ANTHONY IO</h1>
+          <p class="brand-subtitle">Network Diagnostics &amp; Speed Test</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="modeBadge" class="pill">
+          <span id="modeDot" class="dot"></span>
+          <span id="modeText">Auto Network Mode</span>
+        </div>
+
+        <button id="openGuideBtn" type="button" class="btn-ghost" aria-label="Open Speed Guide">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          Speed Guide
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="panel dashboard">
+      <div class="status-bar">
+        <div class="phase-badge">
+          <span id="phaseDot" class="dot idle"></span>
+          <span id="phaseLabel">Idle</span>
+        </div>
+        <div id="statusMessage" class="status-text">
+          Ready to measure latency, download, and upload throughput.
+        </div>
+      </div>
+
+      <!-- Gauge & CTA -->
+      <section class="gauge-section">
+        <div class="gauge-wrap">
+          <svg id="speedGauge" class="gauge-svg" viewBox="0 0 360 250">
+            <defs>
+              <linearGradient id="dlGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#e4e4e7" />
+                <stop offset="55%" stop-color="#00e5ff" />
+                <stop offset="100%" stop-color="#a78bfa" />
+              </linearGradient>
+              <linearGradient id="ulGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#71717a" />
+                <stop offset="60%" stop-color="#e4e4e7" />
+                <stop offset="100%" stop-color="#00e5ff" />
+              </linearGradient>
+            </defs>
+
+            <!-- Background Arc -->
+            <path
+              id="gaugeTrack"
+              d="M 60 205 A 130 130 0 1 1 300 205"
+              fill="none"
+              stroke="rgba(255,255,255,0.08)"
+              stroke-width="18"
+              stroke-linecap="round"
+            />
+
+            <!-- Active Progress Arc -->
+            <path
+              id="gaugeArc"
+              class="gauge-arc-active"
+              d="M 60 205 A 130 130 0 1 1 300 205"
+              fill="none"
+              stroke="url(#dlGrad)"
+              stroke-width="18"
+              stroke-linecap="round"
+              stroke-dasharray="500"
+              stroke-dashoffset="500"
+            />
+
+            <!-- Scale Ticks (JS) -->
+            <g id="gaugeTicks"></g>
+
+            <!-- Inner Dial -->
+            <circle cx="180" cy="180" r="88" fill="rgba(10,10,12,0.72)" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
+
+            <!-- Peak Speed Marker -->
+            <g id="gaugePeak" class="gauge-peak" style="opacity:0; transform:rotate(-110deg);">
+              <line x1="180" y1="38" x2="180" y2="57" stroke="#00e5ff" stroke-width="3" stroke-linecap="round" />
+              <circle cx="180" cy="34" r="2.8" fill="#ffffff" />
+            </g>
+
+            <!-- Needle -->
+            <g id="gaugeNeedle" class="gauge-needle" style="transform:rotate(-110deg);">
+              <line x1="180" y1="180" x2="180" y2="68" stroke="url(#dlGrad)" stroke-width="3.5" stroke-linecap="round" />
+              <circle cx="180" cy="180" r="9" fill="#0a0a0c" stroke="#00e5ff" stroke-width="2.5" />
+            </g>
+          </svg>
+
+          <div class="gauge-readout">
+            <div id="liveSpeedValue" class="gauge-value mono">0.0</div>
+            <div class="gauge-unit-row">
+              <span class="gauge-unit">Mbps</span>
+              <span id="livePhaseUnit" class="gauge-phase-sub">&bull; Ready</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="startBtn" type="button" class="btn-primary">
+          <svg id="btnIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+          <span id="btnText">Start Test</span>
+        </button>
+
+        <div id="fallbackBanner" class="fallback-banner">
+          External speed test endpoints were blocked by CORS or offline restrictions. Running in <strong>Local Simulation Mode</strong>.
+        </div>
+      </section>
+
+      <!-- Metrics Row -->
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-top">
+            <span class="metric-label">Ping</span>
+            <span class="dot" style="background:#ffffff;"></span>
+          </div>
+          <div class="metric-value-row">
+            <span id="pingValue" class="metric-value mono">--</span>
+            <span class="metric-unit">ms</span>
+          </div>
+          <div class="metric-sub">Latency / Round-trip</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-top">
+            <span class="metric-label">Jitter</span>
+            <span class="dot" style="background:#a78bfa;"></span>
+          </div>
+          <div class="metric-value-row">
+            <span id="jitterValue" class="metric-value violet mono">--</span>
+            <span class="metric-unit">ms</span>
+          </div>
+          <div class="metric-sub">Ping variance</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-top">
+            <span class="metric-label">Download</span>
+            <span class="dot" style="background:#00e5ff;"></span>
+          </div>
+          <div class="metric-value-row">
+            <span id="downloadValue" class="metric-value cyan mono">--</span>
+            <span class="metric-unit">Mbps</span>
+          </div>
+          <div class="metric-sub">Peak: <span id="downloadPeak" class="mono">--</span></div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-top">
+            <span class="metric-label">Upload</span>
+            <span class="dot" style="background:#e4e4e7;"></span>
+          </div>
+          <div class="metric-value-row">
+            <span id="uploadValue" class="metric-value mono">--</span>
+            <span class="metric-unit">Mbps</span>
+          </div>
+          <div class="metric-sub">Peak: <span id="uploadPeak" class="mono">--</span></div>
+        </div>
+      </section>
+
+      <!-- Live Throughput Chart -->
+      <section class="chart-box">
+        <div class="chart-header">
+          <h2 class="chart-title">Live Throughput Graph</h2>
+          <div class="legend">
+            <span class="legend-item">
+              <span class="legend-line" style="background:#00e5ff;"></span> Download
+            </span>
+            <span class="legend-item">
+              <span class="legend-line" style="background:#e4e4e7;"></span> Upload
+            </span>
+          </div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="speedChart"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <!-- Test History Panel -->
+    <section class="panel history-panel">
+      <div class="history-header">
+        <div>
+          <h2 class="history-title">Test History</h2>
+          <p class="history-sub">Persisted locally in your browser via localStorage</p>
+        </div>
+        <button id="clearHistoryBtn" type="button" class="btn-danger">
+          Clear History
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Mode</th>
+              <th class="text-right">Ping</th>
+              <th class="text-right">Download</th>
+              <th class="text-right">Upload</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyHistory" class="empty-history">
+        No tests recorded yet. Click <strong>Start Test</strong> to run your first diagnostic.
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>&copy; 2027 Sheldon Anthony IO &middot; Network Diagnostics</span>
+      <a href="https://www.sheldonanthonyio.com" target="_blank" rel="noopener noreferrer">
+        www.sheldonanthonyio.com
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+      </a>
+    </footer>
+  </div>
+
+  <!-- Speed Guide Modal -->
+  <div id="guideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="guideTitle" class="modal-title">Speed Guide</h3>
+        <button id="closeGuideBtn" type="button" class="btn-ghost" aria-label="Close Speed Guide">Close</button>
+      </div>
+      <ul class="guide-list">
+        <li class="guide-item">
+          <div>
+            <span class="guide-name">Video Calls &amp; Remote Work</span>
+            <span class="guide-desc">HD conferencing, screen sharing, VoIP</span>
+          </div>
+          <span class="guide-speed">15–25 Mbps</span>
+        </li>
+        <li class="guide-item">
+          <div>
+            <span class="guide-name">4K Streaming</span>
+            <span class="guide-desc">Ultra HD HDR video playback without buffering</span>
+          </div>
+          <span class="guide-speed">25–50 Mbps</span>
+        </li>
+        <li class="guide-item">
+          <div>
+            <span class="guide-name">Online Gaming</span>
+            <span class="guide-desc">Low ping (&lt;30 ms) and minimal jitter</span>
+          </div>
+          <span class="guide-speed">50+ Mbps</span>
+        </li>
+        <li class="guide-item">
+          <div>
+            <span class="guide-name">Cloud Development</span>
+            <span class="guide-desc">Fast container pulls, git sync, large uploads</span>
+          </div>
+          <span class="guide-speed">100+ Mbps</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'sheldonanthonyio_speedtest_history_v2';
+      var MAX_HISTORY = 12;
+      var GAUGE_MAX = 250;
+      var START_ANGLE = -110;
+      var TOTAL_SWEEP = 220;
+
+      var el = {
+        modeDot: document.getElementById('modeDot'),
+        modeText: document.getElementById('modeText'),
+        phaseDot: document.getElementById('phaseDot'),
+        phaseLabel: document.getElementById('phaseLabel'),
+        statusMessage: document.getElementById('statusMessage'),
+        gaugeArc: document.getElementById('gaugeArc'),
+        gaugeTicks: document.getElementById('gaugeTicks'),
+        gaugeNeedle: document.getElementById('gaugeNeedle'),
+        gaugePeak: document.getElementById('gaugePeak'),
+        liveSpeedValue: document.getElementById('liveSpeedValue'),
+        livePhaseUnit: document.getElementById('livePhaseUnit'),
+        startBtn: document.getElementById('startBtn'),
+        btnIcon: document.getElementById('btnIcon'),
+        btnText: document.getElementById('btnText'),
+        fallbackBanner: document.getElementById('fallbackBanner'),
+        pingValue: document.getElementById('pingValue'),
+        jitterValue: document.getElementById('jitterValue'),
+        downloadValue: document.getElementById('downloadValue'),
+        downloadPeak: document.getElementById('downloadPeak'),
+        uploadValue: document.getElementById('uploadValue'),
+        uploadPeak: document.getElementById('uploadPeak'),
+        canvas: document.getElementById('speedChart'),
+        historyBody: document.getElementById('historyBody'),
+        emptyHistory: document.getElementById('emptyHistory'),
+        clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+        openGuideBtn: document.getElementById('openGuideBtn'),
+        closeGuideBtn: document.getElementById('closeGuideBtn'),
+        guideModal: document.getElementById('guideModal')
+      };
+
+      var arcLength = 500;
+      var peakGaugeMbps = 0;
+      var downloadSeries = [];
+      var uploadSeries = [];
+      var isTesting = false;
+      var isSimMode = false;
+
+      // ==========================================
+      // Gauge Initialization & Updates
+      // ==========================================
+      function initGauge() {
+        try {
+          if (el.gaugeArc && typeof el.gaugeArc.getTotalLength === 'function') {
+            arcLength = el.gaugeArc.getTotalLength();
+            el.gaugeArc.setAttribute('stroke-dasharray', String(arcLength));
+            el.gaugeArc.setAttribute('stroke-dashoffset', String(arcLength));
+          }
+        } catch (e) {
+          arcLength = 500;
+        }
+
+        var tickValues = [0, 50, 100, 150, 200, 250];
+        var svgNS = 'http://www.w3.org/2000/svg';
+        el.gaugeTicks.innerHTML = '';
+
+        tickValues.forEach(function (val) {
+          var ratio = val / GAUGE_MAX;
+          var deg = START_ANGLE + ratio * TOTAL_SWEEP;
+          var rad = ((deg - 90) * Math.PI) / 180;
+          var cx = 180;
+          var cy = 180;
+          var x1 = cx + Math.cos(rad) * 108;
+          var y1 = cy + Math.sin(rad) * 108;
+          var x2 = cx + Math.cos(rad) * 116;
+          var y2 = cy + Math.sin(rad) * 116;
+          var tx = cx + Math.cos(rad) * 94;
+          var ty = cy + Math.sin(rad) * 94 + 3;
+
+          var line = document.createElementNS(svgNS, 'line');
+          line.setAttribute('x1', x1.toFixed(1));
+          line.setAttribute('y1', y1.toFixed(1));
+          line.setAttribute('x2', x2.toFixed(1));
+          line.setAttribute('y2', y2.toFixed(1));
+          line.setAttribute('stroke', 'rgba(255,255,255,0.28)');
+          line.setAttribute('stroke-width', '2');
+          line.setAttribute('stroke-linecap', 'round');
+          el.gaugeTicks.appendChild(line);
+
+          var text = document.createElementNS(svgNS, 'text');
+          text.setAttribute('x', tx.toFixed(1));
+          text.setAttribute('y', ty.toFixed(1));
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('fill', '#71717a');
+          text.setAttribute('font-size', '10');
+          text.setAttribute('font-family', 'ui-monospace, monospace');
+          text.textContent = String(val);
+          el.gaugeTicks.appendChild(text);
+        });
+      }
+
+      function updateGauge(mbps, phase) {
+        var safeMbps = Math.max(0, mbps || 0);
+        var clamped = Math.min(safeMbps, GAUGE_MAX);
+        var ratio = clamped / GAUGE_MAX;
+        var angle = START_ANGLE + ratio * TOTAL_SWEEP;
+        var offset = arcLength * (1 - ratio);
+
+        el.gaugeNeedle.style.transform = 'rotate(' + angle.toFixed(1) + 'deg)';
+        el.gaugeArc.style.strokeDashoffset = offset.toFixed(1);
+        el.gaugeArc.setAttribute('stroke', phase === 'upload' ? 'url(#ulGrad)' : 'url(#dlGrad)');
+        el.liveSpeedValue.textContent = safeMbps.toFixed(1);
+
+        if (safeMbps > peakGaugeMbps) {
+          peakGaugeMbps = safeMbps;
+        }
+        if (peakGaugeMbps > 0) {
+          var peakRatio = Math.min(peakGaugeMbps, GAUGE_MAX) / GAUGE_MAX;
+          var peakAngle = START_ANGLE + peakRatio * TOTAL_SWEEP;
+          el.gaugePeak.style.transform = 'rotate(' + peakAngle.toFixed(1) + 'deg)';
+          el.gaugePeak.style.opacity = '1';
+        }
+      }
+
+      function resetPeakMarker() {
+        peakGaugeMbps = 0;
+        el.gaugePeak.style.opacity = '0';
+        el.gaugePeak.style.transform = 'rotate(-110deg)';
+      }
+
+      // ==========================================
+      // Canvas Throughput Chart
+      // ==========================================
+      function drawChart() {
+        var canvas = el.canvas;
+        if (!canvas || !canvas.parentElement) return;
+        var rect = canvas.parentElement.getBoundingClientRect();
+        var dpr = window.devicePixelRatio || 1;
+        var width = Math.max(200, Math.floor(rect.width));
+        var height = Math.max(120, Math.floor(rect.height));
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+
+        var ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, width, height);
+
+        var pad = { top: 14, right: 12, bottom: 20, left: 42 };
+        var plotW = width - pad.left - pad.right;
+        var plotH = height - pad.top - pad.bottom;
+
+        var maxVal = 50;
+        downloadSeries.forEach(function (v) { if (v > maxVal) maxVal = v; });
+        uploadSeries.forEach(function (v) { if (v > maxVal) maxVal = v; });
+        maxVal = Math.ceil((maxVal * 1.15) / 25) * 25;
+
+        // Horizontal grid lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 1;
+        ctx.fillStyle = '#71717a';
+        ctx.font = '10px ui-monospace, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (var i = 0; i <= 4; i++) {
+          var y = pad.top + (plotH / 4) * i;
+          var labelVal = Math.round(maxVal - (maxVal / 4) * i);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(width - pad.right, y);
+          ctx.stroke();
+          ctx.fillText(String(labelVal), pad.left - 8, y);
+        }
+
+        function renderSeries(series, strokeColor, fillColor) {
+          if (series.length < 2) return;
+          var stepX = plotW / Math.max(series.length - 1, 1);
+
+          ctx.beginPath();
+          series.forEach(function (val, idx) {
+            var x = pad.left + idx * stepX;
+            var y = pad.top + plotH - (Math.min(val, maxVal) / maxVal) * plotH;
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = 2.4;
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.lineTo(pad.left + (series.length - 1) * stepX, pad.top + plotH);
+          ctx.lineTo(pad.left, pad.top + plotH);
+          ctx.closePath();
+          var grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+          grad.addColorStop(0, fillColor);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.fill();
+        }
+
+        renderSeries(downloadSeries, '#00e5ff', 'rgba(0, 229, 255, 0.22)');
+        renderSeries(uploadSeries, '#e4e4e7', 'rgba(228, 228, 231, 0.14)');
+      }
+
+      // ==========================================
+      // UI Helpers
+      // ==========================================
+      function setPhase(label, dotState, msg, unitText) {
+        el.phaseLabel.textContent = label;
+        el.phaseDot.className = 'dot ' + dotState;
+        el.statusMessage.textContent = msg;
+        el.livePhaseUnit.textContent = '• ' + unitText;
+      }
+
+      function setModeBadge(isSim) {
+        isSimMode = isSim;
+        if (isSim) {
+          el.modeDot.className = 'dot sim';
+          el.modeText.textContent = 'Simulation Mode';
+          el.fallbackBanner.classList.add('show');
+        } else {
+          el.modeDot.className = 'dot live';
+          el.modeText.textContent = 'Live Mode';
+          el.fallbackBanner.classList.remove('show');
+        }
+      }
+
+      function setButtonState(testing, label) {
+        el.startBtn.disabled = testing;
+        el.btnText.textContent = label;
+        if (testing) {
+          el.btnIcon.innerHTML = '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity="0.3"></circle><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor"></path>';
+          el.btnIcon.classList.add('spin');
+        } else {
+          el.btnIcon.classList.remove('spin');
+          el.btnIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+        }
+      }
+
+      function sleep(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+      }
+
+      function average(arr) {
+        if (!arr.length) return 0;
+        var sum = arr.reduce(function (a, b) { return a + b; }, 0);
+        return sum / arr.length;
+      }
+
+      // ==========================================
+      // Live Fetch Test with Fast Timeout Fallback
+      // ==========================================
+      function fetchWithTimeout(url, options, timeoutMs) {
+        var controller = new AbortController();
+        var timer = setTimeout(function () { controller.abort(); }, timeoutMs);
+        var opts = Object.assign({}, options || {}, { signal: controller.signal, cache: 'no-store' });
+        return fetch(url, opts).finally(function () { clearTimeout(timer); });
+      }
+
+      async function runLivePing() {
+        var pings = [];
+        for (var i = 0; i < 4; i++) {
+          var t0 = performance.now();
+          await fetchWithTimeout('https://speed.cloudflare.com/__down?bytes=1', { method: 'GET', mode: 'cors' }, 2200);
+          var rtt = performance.now() - t0;
+          pings.push(rtt);
+          el.pingValue.textContent = String(Math.round(rtt));
+          await sleep(120);
+        }
+        var avgPing = Math.round(average(pings));
+        var diffs = [];
+        for (var j = 1; j < pings.length; j++) {
+          diffs.push(Math.abs(pings[j] - pings[j - 1]));
+        }
+        var jitter = diffs.length ? Math.round(average(diffs)) : 1;
+        return { ping: avgPing, jitter: jitter };
+      }
+
+      async function runLiveDownload() {
+        var samples = [];
+        var peak = 0;
+        var sizes = [1500000, 3000000, 5000000];
+        for (var i = 0; i < sizes.length; i++) {
+          var bytes = sizes[i];
+          var t0 = performance.now();
+          var res = await fetchWithTimeout('https://speed.cloudflare.com/__down?bytes=' + bytes, { method: 'GET', mode: 'cors' }, 4500);
+          var buf = await res.arrayBuffer();
+          var dt = Math.max((performance.now() - t0) / 1000, 0.05);
+          var mbps = ((buf.byteLength * 8) / dt) / 1000000;
+          samples.push(mbps);
+          if (mbps > peak) peak = mbps;
+          downloadSeries.push(mbps);
+          updateGauge(mbps, 'download');
+          el.downloadValue.textContent = mbps.toFixed(1);
+          el.downloadPeak.textContent = peak.toFixed(1) + ' Mbps';
+          drawChart();
+        }
+        return { avg: average(samples), peak: peak };
+      }
+
+      async function runLiveUpload() {
+        var samples = [];
+        var peak = 0;
+        var payload = new Uint8Array(600000);
+        for (var i = 0; i < 3; i++) {
+          var t0 = performance.now();
+          await fetchWithTimeout('https://speed.cloudflare.com/__up', {
+            method: 'POST',
+            mode: 'cors',
+            body: payload
+          }, 4500);
+          var dt = Math.max((performance.now() - t0) / 1000, 0.05);
+          var mbps = ((payload.byteLength * 8) / dt) / 1000000;
+          samples.push(mbps);
+          if (mbps > peak) peak = mbps;
+          uploadSeries.push(mbps);
+          updateGauge(mbps, 'upload');
+          el.uploadValue.textContent = mbps.toFixed(1);
+          el.uploadPeak.textContent = peak.toFixed(1) + ' Mbps';
+          drawChart();
+        }
+        return { avg: average(samples), peak: peak };
+      }
+
+      // ==========================================
+      // Realistic Local Simulation Fallback
+      // ==========================================
+      async function runSimulatedTest() {
+        setModeBadge(true);
+
+        // Ping phase
+        setPhase('Ping', 'active', 'Measuring latency (Local Simulation)...', 'Latency');
+        var basePing = 12 + Math.random() * 16;
+        var pings = [];
+        for (var p = 0; p < 5; p++) {
+          await sleep(160);
+          var rtt = basePing + (Math.random() - 0.5) * 6;
+          pings.push(rtt);
+          el.pingValue.textContent = String(Math.round(rtt));
+        }
+        var avgPing = Math.round(average(pings));
+        var jitter = Math.max(1, Math.round(Math.random() * 4));
+        el.pingValue.textContent = String(avgPing);
+        el.jitterValue.textContent = String(jitter);
+
+        // Download phase
+        setPhase('Download', 'active', 'Testing download throughput (Local Simulation)...', 'Download');
+        var dlTarget = 85 + Math.random() * 115;
+        var dlPeak = 0;
+        var dlSamples = [];
+        for (var d = 0; d < 20; d++) {
+          await sleep(110);
+          var ramp = Math.min(1, (d + 1) / 6);
+          var mbps = dlTarget * ramp * (0.88 + Math.random() * 0.22);
+          dlSamples.push(mbps);
+          if (mbps > dlPeak) dlPeak = mbps;
+          downloadSeries.push(mbps);
+          updateGauge(mbps, 'download');
+          el.downloadValue.textContent = mbps.toFixed(1);
+          el.downloadPeak.textContent = dlPeak.toFixed(1) + ' Mbps';
+          drawChart();
+        }
+        var dlAvg = average(dlSamples.slice(-10));
+        el.downloadValue.textContent = dlAvg.toFixed(1);
+
+        // Upload phase
+        setPhase('Upload', 'active', 'Testing upload throughput (Local Simulation)...', 'Upload');
+        var ulTarget = dlTarget * (0.35 + Math.random() * 0.25);
+        var ulPeak = 0;
+        var ulSamples = [];
+        for (var u = 0; u < 18; u++) {
+          await sleep(110);
+          var uRamp = Math.min(1, (u + 1) / 5);
+          var uMbps = ulTarget * uRamp * (0.86 + Math.random() * 0.24);
+          ulSamples.push(uMbps);
+          if (uMbps > ulPeak) ulPeak = uMbps;
+          uploadSeries.push(uMbps);
+          updateGauge(uMbps, 'upload');
+          el.uploadValue.textContent = uMbps.toFixed(1);
+          el.uploadPeak.textContent = ulPeak.toFixed(1) + ' Mbps';
+          drawChart();
+        }
+        var ulAvg = average(ulSamples.slice(-10));
+        el.uploadValue.textContent = ulAvg.toFixed(1);
+
+        return { ping: avgPing, jitter: jitter, download: dlAvg, upload: ulAvg, mode: 'Simulation' };
+      }
+
+      // ==========================================
+      // Main Orchestrator
+      // ==========================================
+      async function startSpeedTest() {
+        if (isTesting) return;
+        isTesting = true;
+        downloadSeries = [];
+        uploadSeries = [];
+        resetPeakMarker();
+        el.pingValue.textContent = '--';
+        el.jitterValue.textContent = '--';
+        el.downloadValue.textContent = '--';
+        el.downloadPeak.textContent = '--';
+        el.uploadValue.textContent = '--';
+        el.uploadPeak.textContent = '--';
+        el.fallbackBanner.classList.remove('show');
+        updateGauge(0, 'download');
+        drawChart();
+        setButtonState(true, 'Testing...');
+
+        var result;
+        try {
+          setPhase('Ping', 'active', 'Testing live connection to Cloudflare...', 'Latency');
+          var pingRes = await runLivePing();
+          setModeBadge(false);
+          el.pingValue.textContent = String(pingRes.ping);
+          el.jitterValue.textContent = String(pingRes.jitter);
+
+          setPhase('Download', 'active', 'Measuring live download throughput...', 'Download');
+          var dlRes = await runLiveDownload();
+
+          setPhase('Upload', 'active', 'Measuring live upload throughput...', 'Upload');
+          var ulRes = await runLiveUpload();
+
+          result = {
+            ping: pingRes.ping,
+            jitter: pingRes.jitter,
+            download: dlRes.avg,
+            upload: ulRes.avg,
+            mode: 'Live'
+          };
+        } catch (err) {
+          downloadSeries = [];
+          uploadSeries = [];
+          resetPeakMarker();
+          drawChart();
+          result = await runSimulatedTest();
+        }
+
+        updateGauge(result.download, 'download');
+        setPhase('Complete', 'idle', 'Diagnostic complete. Results saved to local history.', 'Done');
+        saveHistoryItem(result);
+        renderHistory();
+        setButtonState(false, 'Retest');
+        isTesting = false;
+      }
+
+      // ==========================================
+      // localStorage History
+      // ==========================================
+      function loadHistory() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveHistoryItem(res) {
+        try {
+          var items = loadHistory();
+          var now = new Date();
+          items.unshift({
+            timestamp: now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            mode: res.mode,
+            ping: res.ping,
+            download: res.download,
+            upload: res.upload
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, MAX_HISTORY)));
+        } catch (e) {
+          // Ignore storage quota errors in restricted sandboxes
+        }
+      }
+
+      function renderHistory() {
+        var items = loadHistory();
+        el.historyBody.innerHTML = '';
+        if (!items.length) {
+          el.emptyHistory.style.display = 'block';
+          el.clearHistoryBtn.disabled = true;
+          return;
+        }
+        el.emptyHistory.style.display = 'none';
+        el.clearHistoryBtn.disabled = false;
+
+        items.forEach(function (item) {
+          var tr = document.createElement('tr');
+          var isLive = item.mode === 'Live';
+          tr.innerHTML =
+            '<td>' + item.timestamp + '</td>' +
+            '<td><span class="mode-tag ' + (isLive ? 'live' : 'sim') + '">' + item.mode + '</span></td>' +
+            '<td class="text-right mono">' + item.ping + ' ms</td>' +
+            '<td class="text-right mono" style="color:#00e5ff;font-weight:600;">' + Number(item.download).toFixed(1) + ' Mbps</td>' +
+            '<td class="text-right mono" style="color:#ffffff;font-weight:600;">' + Number(item.upload).toFixed(1) + ' Mbps</td>';
+          el.historyBody.appendChild(tr);
+        });
+      }
+
+      // ==========================================
+      // Event Listeners & Boot
+      // ==========================================
+      el.startBtn.addEventListener('click', startSpeedTest);
+
+      el.clearHistoryBtn.addEventListener('click', function () {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        renderHistory();
+      });
+
+      el.openGuideBtn.addEventListener('click', function () {
+        el.guideModal.classList.add('open');
+      });
+
+      el.closeGuideBtn.addEventListener('click', function () {
+        el.guideModal.classList.remove('open');
+      });
+
+      el.guideModal.addEventListener('click', function (e) {
+        if (e.target === el.guideModal) {
+          el.guideModal.classList.remove('open');
+        }
+      });
+
+      window.addEventListener('resize', drawChart);
+
+      // Initialize immediately on load
+      initGauge();
+      drawChart();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
