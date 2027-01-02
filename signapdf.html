@@ -1,1 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sheldon Anthony IO — PDF Signer</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --panel: #ffffff;
+      --border: #d7dee8;
+      --accent: #1d4ed8;
+      --signed: #15803d;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
 
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button, .file-label {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input[type="file"] { display: none; }
+
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .page-wrapper {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      margin: 0 auto;
+    }
+
+    .page-wrapper canvas {
+      display: block;
+    }
+
+    .sig-box {
+      position: absolute;
+      border: 2px dashed var(--accent);
+      background: rgba(29, 78, 216, 0.08);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .sig-box:hover {
+      transform: scale(1.01);
+      background: rgba(29, 78, 216, 0.15);
+    }
+
+    .sig-box.signed {
+      border-style: solid;
+      border-color: var(--signed);
+      background: rgba(21, 128, 61, 0.08);
+    }
+
+    .sig-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal h3 { margin: 0 0 10px; font-size: 18px; }
+
+    .pad-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      touch-action: none;
+    }
+
+    #sigPad {
+      width: 100%;
+      height: 180px;
+      display: block;
+      cursor: crosshair;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 14px;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 20px;
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 16px 36px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">SA</div>
+      <div>
+        <div class="brand-title">Sheldon Anthony IO</div>
+        <div class="brand-sub">PDF Signature Area Signer</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <label class="file-label">
+        Upload PDF
+        <input type="file" id="pdfInput" accept="application/pdf" />
+      </label>
+      <button id="addBoxBtn" disabled>+ Add Signature Box</button>
+      <button id="saveDesktopBtn" class="primary" disabled>Save Signed PDF to Desktop</button>
+    </div>
+
+    <div class="status" id="statusText">No PDF loaded</div>
+  </header>
+
+  <main id="viewer">
+    <div class="empty-state">
+      <h2>Upload a PDF to begin</h2>
+      <p>
+        Detected AcroForm signature fields and "Sign here" labels appear as clickable boxes.<br />
+        Click any box to sign, or use <strong>+ Add Signature Box</strong> to place a custom area.
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    Sheldon Anthony IO &copy; <span id="year"></span> — Local browser PDF signing
+  </footer>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle">Sign Area</h3>
+      <div class="pad-wrap">
+        <canvas id="sigPad" width="480" height="180"></canvas>
+      </div>
+      <div class="modal-actions">
+        <button id="clearPadBtn">Clear</button>
+        <div style="display:flex; gap:8px;">
+          <button id="cancelPadBtn">Cancel</button>
+          <button id="savePadBtn" class="primary">Apply Signature</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+    const pdfInput = document.getElementById("pdfInput");
+    const viewer = document.getElementById("viewer");
+    const statusText = document.getElementById("statusText");
+    const addBoxBtn = document.getElementById("addBoxBtn");
+    const saveDesktopBtn = document.getElementById("saveDesktopBtn");
+
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const modalTitle = document.getElementById("modalTitle");
+    const sigPad = document.getElementById("sigPad");
+    const padCtx = sigPad.getContext("2d");
+
+    let sourceFileName = "document";
+    let pdfBytes = null;
+    let pdfDoc = null;
+    let pagesMeta = [];
+    let areas = [];
+    let activeAreaId = null;
+    let placingBoxMode = false;
+    let drawing = false;
+    let hasStroke = false;
+
+    padCtx.lineWidth = 3;
+    padCtx.lineCap = "round";
+    padCtx.strokeStyle = "#0f172a";
+
+    function getPadPos(e) {
+      const rect = sigPad.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * sigPad.width,
+        y: ((clientY - rect.top) / rect.height) * sigPad.height,
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      drawing = true;
+      hasStroke = true;
+      const { x, y } = getPadPos(e);
+      padCtx.beginPath();
+      padCtx.moveTo(x, y);
+    }
+
+    function moveDraw(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const { x, y } = getPadPos(e);
+      padCtx.lineTo(x, y);
+      padCtx.stroke();
+    }
+
+    function endDraw() {
+      drawing = false;
+    }
+
+    sigPad.addEventListener("pointerdown", startDraw);
+    sigPad.addEventListener("pointermove", moveDraw);
+    window.addEventListener("pointerup", endDraw);
+
+    document.getElementById("clearPadBtn").addEventListener("click", () => {
+      padCtx.clearRect(0, 0, sigPad.width, sigPad.height);
+      hasStroke = false;
+    });
+
+    document.getElementById("cancelPadBtn").addEventListener("click", closeModal);
+
+    document.getElementById("savePadBtn").addEventListener("click", () => {
+      if (!activeAreaId) return;
+      const area = areas.find(a => a.id === activeAreaId);
+      if (!area) return;
+
+      if (hasStroke) {
+        area.dataUrl = sigPad.toDataURL("image/png");
+        area.el.classList.add("signed");
+        area.el.innerHTML = `<img src="${area.dataUrl}" alt="${area.label}" />`;
+      }
+      updateStatus();
+      closeModal();
+    });
+
+    function openModal(area) {
+      activeAreaId = area.id;
+      modalTitle.textContent = `Sign: ${area.label}`;
+      padCtx.clearRect(0, 0, sigPad.width, sigPad.height);
+      hasStroke = false;
+
+      if (area.dataUrl) {
+        const img = new Image();
+        img.onload = () => {
+          padCtx.drawImage(img, 0, 0, sigPad.width, sigPad.height);
+          hasStroke = true;
+        };
+        img.src = area.dataUrl;
+      }
+      modalBackdrop.classList.add("open");
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+      activeAreaId = null;
+    }
+
+    pdfInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      sourceFileName = file.name.replace(/\.pdf$/i, "") || "document";
+      pdfBytes = await file.arrayBuffer();
+      pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes.slice(0) }).promise;
+
+      viewer.innerHTML = "";
+      pagesMeta = [];
+      areas = [];
+      placingBoxMode = false;
+      addBoxBtn.disabled = false;
+      saveDesktopBtn.disabled = false;
+
+      for (let p = 1; p <= pdfDoc.numPages; p++) {
+        const page = await pdfDoc.getPage(p);
+        const viewport = page.getViewport({ scale: 1.35 });
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "page-wrapper";
+        wrapper.style.width = `${viewport.width}px`;
+        wrapper.style.height = `${viewport.height}px`;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        wrapper.appendChild(canvas);
+
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+
+        wrapper.addEventListener("click", (ev) => {
+          if (!placingBoxMode) return;
+          const rect = wrapper.getBoundingClientRect();
+          const w = 180;
+          const h = 64;
+          const x = Math.max(0, Math.min(ev.clientX - rect.left - w / 2, rect.width - w));
+          const y = Math.max(0, Math.min(ev.clientY - rect.top - h / 2, rect.height - h));
+
+          createArea({
+            pageIndex: p - 1,
+            x, y, w, h,
+            label: `Signature ${areas.length + 1}`,
+          });
+          placingBoxMode = false;
+          addBoxBtn.textContent = "+ Add Signature Box";
+          updateStatus();
+        });
+
+        viewer.appendChild(wrapper);
+        pagesMeta.push({ pageIndex: p - 1, viewport, wrapper });
+
+        // Detect AcroForm signature fields
+        const annotations = await page.getAnnotations();
+        annotations.forEach((annot, idx) => {
+          const isSig =
+            annot.fieldType === "Sig" ||
+            /sig/i.test(annot.fieldName || "") ||
+            /sig/i.test(annot.alternativeText || "");
+          if (!isSig || !annot.rect) return;
+
+          const [x1, y1, x2, y2] = pdfjsLib.Util.transform(viewport.transform, annot.rect);
+          createArea({
+            pageIndex: p - 1,
+            x: Math.min(x1, x2),
+            y: Math.min(y1, y2),
+            w: Math.max(90, Math.abs(x2 - x1)),
+            h: Math.max(40, Math.abs(y2 - y1)),
+            label: annot.fieldName || `Signature Field ${idx + 1}`,
+          });
+        });
+
+        // Fallback text detection for "Sign here" / "Signature"
+        if (areas.filter(a => a.pageIndex === p - 1).length === 0) {
+          const textContent = await page.getTextContent();
+          textContent.items.forEach((item, idx) => {
+            if (!/sign\s*here|signature/i.test(item.str || "")) return;
+            const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+            createArea({
+              pageIndex: p - 1,
+              x: tx[4],
+              y: Math.max(0, tx[5] - 58),
+              w: 180,
+              h: 52,
+              label: `Sign Area ${idx + 1}`,
+            });
+          });
+        }
+      }
+
+      updateStatus();
+    });
+
+    function createArea({ pageIndex, x, y, w, h, label }) {
+      const pageMeta = pagesMeta[pageIndex];
+      const id = `area_${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)}`;
+
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "sig-box";
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.width = `${w}px`;
+      el.style.height = `${h}px`;
+      el.textContent = label;
+
+      const area = { id, pageIndex, x, y, w, h, label, dataUrl: null, el };
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openModal(area);
+      });
+
+      pageMeta.wrapper.appendChild(el);
+      areas.push(area);
+    }
+
+    addBoxBtn.addEventListener("click", () => {
+      placingBoxMode = !placingBoxMode;
+      addBoxBtn.textContent = placingBoxMode
+        ? "Click anywhere on a page..."
+        : "+ Add Signature Box";
+    });
+
+    function updateStatus() {
+      const signedCount = areas.filter(a => a.dataUrl).length;
+      statusText.textContent = `${areas.length} area(s) • ${signedCount} signed`;
+    }
+
+    async function buildSignedPdfBlob() {
+      const doc = await PDFLib.PDFDocument.load(pdfBytes);
+      const pages = doc.getPages();
+
+      for (const area of areas) {
+        if (!area.dataUrl) continue;
+        const page = pages[area.pageIndex];
+        const meta = pagesMeta[area.pageIndex];
+        const pngImage = await doc.embedPng(area.dataUrl);
+
+        const scaleX = page.getWidth() / meta.viewport.width;
+        const scaleY = page.getHeight() / meta.viewport.height;
+
+        const pdfX = area.x * scaleX;
+        const pdfW = area.w * scaleX;
+        const pdfH = area.h * scaleY;
+        const pdfY = page.getHeight() - (area.y + area.h) * scaleY;
+
+        page.drawImage(pngImage, { x: pdfX, y: pdfY, width: pdfW, height: pdfH });
+      }
+
+      const outBytes = await doc.save();
+      return new Blob([outBytes], { type: "application/pdf" });
+    }
+
+    saveDesktopBtn.addEventListener("click", async () => {
+      if (!pdfBytes) return;
+      const suggestedName = `${sourceFileName}-signed-sheldon-anthony-io.pdf`;
+      const blob = await buildSignedPdfBlob();
+
+      if (window.showSaveFilePicker) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName,
+            startIn: "desktop",
+            types: [{ description: "PDF Document", accept: { "application/pdf": [".pdf"] } }],
+          });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          statusText.textContent = `Saved ${handle.name}`;
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // Fallback for browsers without File System Access API
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = suggestedName;
+      a.click();
+      URL.revokeObjectURL(url);
+      statusText.textContent = `Downloaded ${suggestedName}`;
+    });
+  </script>
+</body>
+</html>
