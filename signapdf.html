@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Pacifico&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     /* === SHELDON ANTHONY IO THEME VARIABLES === */
     :root {
@@ -17,11 +18,11 @@
       --panel: #161b26;
       --border: #252c3b;
       --border-hover: #384359;
-      --accent: #38bdf8;       /* Primary brand accent (swap to match site) */
+      --accent: #38bdf8;
       --accent-hover: #0ea5e9;
-      --accent-soft: rgba(56, 189, 248, 0.12);
+      --base-blue: #0052ff;
+      --base-blue-hover: #0045d8;
       --signed: #22c55e;
-      --signed-soft: rgba(34, 197, 94, 0.12);
       --danger: #f87171;
       --text: #f1f5f9;
       --muted: #94a3b8;
@@ -86,7 +87,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     button:hover:not(:disabled), .file-label:hover {
@@ -105,14 +106,22 @@
       border-color: var(--accent-hover);
     }
 
+    button.web3-btn {
+      background: var(--base-blue);
+      border-color: var(--base-blue);
+      color: #ffffff;
+      font-weight: 600;
+      justify-content: center;
+    }
+    button.web3-btn:hover:not(:disabled) {
+      background: var(--base-blue-hover);
+      border-color: var(--base-blue-hover);
+    }
+
     button:disabled { opacity: 0.4; cursor: not-allowed; }
     input[type="file"] { display: none; }
 
-    .status {
-      font-size: 12px;
-      font-family: var(--font-mono);
-      color: var(--muted);
-    }
+    .status { font-size: 12px; font-family: var(--font-mono); color: var(--muted); }
     .status.error { color: var(--danger); font-weight: 500; }
 
     main {
@@ -177,7 +186,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 11, 0.72);
+      background: rgba(5, 7, 11, 0.75);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -194,9 +203,9 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
-    .modal h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+    .modal h3 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
 
     .tabs {
       display: flex;
@@ -219,24 +228,22 @@
       justify-content: center;
     }
     .tab-btn:hover { background: transparent; color: var(--text); }
-    .tab-btn.active {
-      background: var(--panel);
-      color: var(--accent);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    }
+    .tab-btn.active { background: var(--panel); color: var(--accent); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
     .type-controls { display: flex; gap: 8px; margin-bottom: 10px; }
-    .type-controls input, .type-controls select {
+    .type-controls input, .type-controls select, .addr-input {
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 9px 12px;
       font-size: 14px;
       background: var(--bg);
       color: var(--text);
+      outline: none;
     }
-    .type-controls input { flex: 1; outline: none; }
+    .type-controls input { flex: 1; }
+    .addr-input { width: 100%; font-family: var(--font-mono); font-size: 12px; }
     .type-controls input:focus, .type-controls select:focus { border-color: var(--accent); }
 
     .cursive-preview {
@@ -286,6 +293,57 @@
     #sigPad { width: 100%; height: 180px; display: block; cursor: crosshair; }
 
     .modal-actions { display: flex; justify-content: space-between; margin-top: 16px; gap: 10px; }
+
+    .price-pill {
+      display: inline-block;
+      background: rgba(0, 82, 255, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      margin: 4px 0 10px;
+    }
+    .pay-msg {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0 0 12px;
+    }
+    .pay-status {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      min-height: 18px;
+      margin: 8px 0 12px;
+      color: var(--accent);
+    }
+    .pay-status.error { color: var(--danger); }
+
+    .qr-wrap {
+      display: inline-block;
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 10px;
+      margin: 6px 0 12px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      margin: 14px 0 10px;
+    }
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
 
     .empty-state {
       text-align: center;
@@ -344,6 +402,7 @@
     Sheldon Anthony IO &copy; <span id="year"></span> — Local browser PDF signing
   </footer>
 
+  <!-- Signature Modal -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal">
       <h3 id="modalTitle">Sign Area</h3>
@@ -393,7 +452,50 @@
     </div>
   </div>
 
+  <!-- Web3 Payment Modal (USDC on Base) -->
+  <div class="modal-backdrop" id="web3Modal">
+    <div class="modal" style="max-width:460px; text-align:center;">
+      <h3>Pay with USDC on Base</h3>
+      <div class="price-pill" id="web3PriceLabel">$3.00 USDC</div>
+      <p class="pay-msg">
+        Connect MetaMask, Coinbase Wallet, or any EVM wallet to send directly on the <strong>Base</strong> network (gas &lt; $0.01).
+      </p>
+
+      <button type="button" id="connectPayBtn" class="web3-btn" style="width:100%;">
+        Connect Wallet &amp; Pay $3.00 USDC
+      </button>
+
+      <div class="pay-status" id="web3Status"></div>
+
+      <div class="divider">OR SCAN WITH MOBILE WALLET</div>
+
+      <div class="qr-wrap" id="web3Qr"></div>
+
+      <div style="display:flex; gap:6px; margin-bottom:14px;">
+        <input type="text" id="web3AddressDisplay" class="addr-input" readonly />
+        <button type="button" id="copyWeb3Btn">Copy</button>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" id="manualUnlockBtn" class="primary" style="justify-content:center;">
+          I've Sent Payment — Save Signed PDF
+        </button>
+        <button type="button" id="web3CancelBtn" style="justify-content:center;">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    // === WEB3 CONFIG (Replace with your Base/Ethereum wallet address) ===
+    const RECEIVING_WALLET_ADDRESS = "0xce317961cE0C648b5B2547Dc2Bcee9167a3a885b";
+    const PAYMENT_AMOUNT_USDC = "3.00"; // Amount in USDC (6 decimals)
+
+    // Base Mainnet constants
+    const BASE_CHAIN_ID_HEX = "0x2105"; // 8453
+    const BASE_USDC_CONTRACT = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+
     document.getElementById("year").textContent = new Date().getFullYear();
 
     const statusText = document.getElementById("statusText");
@@ -419,6 +521,16 @@
     const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
     const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
 
+    const web3Modal = document.getElementById("web3Modal");
+    const web3PriceLabel = document.getElementById("web3PriceLabel");
+    const web3Status = document.getElementById("web3Status");
+    const web3QrEl = document.getElementById("web3Qr");
+    const web3AddressDisplay = document.getElementById("web3AddressDisplay");
+    const connectPayBtn = document.getElementById("connectPayBtn");
+    const copyWeb3Btn = document.getElementById("copyWeb3Btn");
+    const manualUnlockBtn = document.getElementById("manualUnlockBtn");
+    const web3CancelBtn = document.getElementById("web3CancelBtn");
+
     const sigPad = document.getElementById("sigPad");
     const padCtx = sigPad.getContext("2d");
 
@@ -437,6 +549,7 @@
     let activeAreaId = null;
     let activeMode = "draw";
     let placingBoxMode = false;
+    let hasPaid = false;
 
     let drawing = false;
     let hasStroke = false;
@@ -674,9 +787,11 @@
         viewer.innerHTML = "";
         pagesMeta = [];
         areas = [];
+        hasPaid = false;
         addBoxBtn.disabled = false;
         saveDesktopBtn.disabled = false;
 
+        // Render pages only — zero automatic signature detection
         for (let p = 1; p <= pdfDoc.numPages; p++) {
           const page = await pdfDoc.getPage(p);
           const viewport = page.getViewport({ scale: 1.35 });
@@ -862,7 +977,7 @@
       return new Blob([outBytes], { type: "application/pdf" });
     }
 
-    saveDesktopBtn.addEventListener("click", async () => {
+    async function performPdfSave() {
       if (!pdfBytes) return;
       try {
         const suggestedName = sourceFileName + "-signed-sheldon-anthony-io.pdf";
@@ -896,6 +1011,137 @@
         console.error(err);
         setStatus("Save failed: " + (err.message || err), true);
       }
+    }
+
+    // === WEB3 PAYMENT GATE LOGIC (ERC-20 USDC on Base) ===
+    function setWeb3Status(msg, isError = false) {
+      web3Status.textContent = msg;
+      web3Status.classList.toggle("error", isError);
+    }
+
+    function encodeErc20Transfer(toAddress, amountBigInt) {
+      // Function selector for transfer(address,uint256): 0xa9059cbb
+      const methodId = "a9059cbb";
+      const paddedAddr = toAddress.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+      const paddedAmount = amountBigInt.toString(16).padStart(64, "0");
+      return "0x" + methodId + paddedAddr + paddedAmount;
+    }
+
+    function openWeb3Modal() {
+      web3PriceLabel.textContent = `$${PAYMENT_AMOUNT_USDC} USDC`;
+      connectPayBtn.textContent = `Connect Wallet & Pay $${PAYMENT_AMOUNT_USDC} USDC`;
+      web3AddressDisplay.value = RECEIVING_WALLET_ADDRESS;
+      setWeb3Status("");
+
+      const usdcUnits = BigInt(Math.round(parseFloat(PAYMENT_AMOUNT_USDC) * 1e6));
+      const eip681Uri =
+        `ethereum:${BASE_USDC_CONTRACT}@8453/transfer?address=${RECEIVING_WALLET_ADDRESS}&uint256=${usdcUnits.toString()}`;
+
+      web3QrEl.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(web3QrEl, { text: eip681Uri, width: 164, height: 164 });
+      }
+
+      web3Modal.classList.add("open");
+    }
+
+    async function ensureBaseNetwork() {
+      try {
+        await window.ethereum.request({
+          method: "wallet_switchEthereumChain",
+          params: [{ chainId: BASE_CHAIN_ID_HEX }],
+        });
+      } catch (switchErr) {
+        // Chain not yet added to wallet -> add Base Mainnet
+        if (switchErr.code === 4902) {
+          await window.ethereum.request({
+            method: "wallet_addEthereumChain",
+            params: [
+              {
+                chainId: BASE_CHAIN_ID_HEX,
+                chainName: "Base",
+                nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+                rpcUrls: ["https://mainnet.base.org"],
+                blockExplorerUrls: ["https://basescan.org"],
+              },
+            ],
+          });
+        } else {
+          throw switchErr;
+        }
+      }
+    }
+
+    saveDesktopBtn.addEventListener("click", () => {
+      if (!pdfBytes) return;
+      if (hasPaid) {
+        performPdfSave();
+      } else {
+        openWeb3Modal();
+      }
+    });
+
+    connectPayBtn.addEventListener("click", async () => {
+      if (!/^0x[a-fA-F0-9]{40}$/.test(RECEIVING_WALLET_ADDRESS)) {
+        setWeb3Status("Set a valid RECEIVING_WALLET_ADDRESS in the code first.", true);
+        return;
+      }
+
+      if (typeof window.ethereum === "undefined") {
+        setWeb3Status("No wallet extension found. Install MetaMask/Coinbase Wallet or scan the QR below.", true);
+        return;
+      }
+
+      connectPayBtn.disabled = true;
+      try {
+        setWeb3Status("Requesting wallet connection...");
+        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        const from = accounts[0];
+
+        setWeb3Status("Switching to Base network...");
+        await ensureBaseNetwork();
+
+        const usdcUnits = BigInt(Math.round(parseFloat(PAYMENT_AMOUNT_USDC) * 1e6));
+        const data = encodeErc20Transfer(RECEIVING_WALLET_ADDRESS, usdcUnits);
+
+        setWeb3Status("Confirm transaction in your wallet...");
+        const txHash = await window.ethereum.request({
+          method: "eth_sendTransaction",
+          params: [
+            {
+              from,
+              to: BASE_USDC_CONTRACT,
+              data,
+            },
+          ],
+        });
+
+        hasPaid = true;
+        web3Modal.classList.remove("open");
+        setStatus(`USDC payment sent (TX: ${txHash.slice(0, 10)}...)`);
+        await performPdfSave();
+      } catch (err) {
+        setWeb3Status(err?.message || "Transaction cancelled or failed.", true);
+      } finally {
+        connectPayBtn.disabled = false;
+      }
+    });
+
+    copyWeb3Btn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(RECEIVING_WALLET_ADDRESS);
+      copyWeb3Btn.textContent = "Copied!";
+      setTimeout(() => { copyWeb3Btn.textContent = "Copy"; }, 1500);
+    });
+
+    manualUnlockBtn.addEventListener("click", async () => {
+      hasPaid = true;
+      web3Modal.classList.remove("open");
+      setStatus("Payment confirmed — saving PDF...");
+      await performPdfSave();
+    });
+
+    web3CancelBtn.addEventListener("click", () => {
+      web3Modal.classList.remove("open");
     });
   </script>
 </body>
