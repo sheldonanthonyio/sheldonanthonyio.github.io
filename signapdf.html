@@ -6,28 +6,39 @@
   <title>Sheldon Anthony IO — PDF Signer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Pacifico&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Pacifico&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <style>
+    /* === SHELDON ANTHONY IO THEME VARIABLES === */
     :root {
-      --bg: #f4f6f9;
-      --panel: #ffffff;
-      --border: #d7dee8;
-      --accent: #1d4ed8;
-      --signed: #15803d;
-      --danger: #dc2626;
-      --text: #0f172a;
-      --muted: #64748b;
+      --bg: #0b0d12;
+      --bg-elevated: #121620;
+      --panel: #161b26;
+      --border: #252c3b;
+      --border-hover: #384359;
+      --accent: #38bdf8;       /* Primary brand accent (swap to match site) */
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --signed: #22c55e;
+      --signed-soft: rgba(34, 197, 94, 0.12);
+      --danger: #f87171;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --font-sans: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.08), transparent 40%),
+        var(--bg);
       color: var(--text);
+      min-height: 100vh;
     }
 
     header {
@@ -36,23 +47,29 @@
       z-index: 20;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px;
-      background: var(--panel);
+      padding: 14px 24px;
+      background: rgba(18, 22, 32, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-badge {
-      width: 34px; height: 34px; border-radius: 8px;
-      background: var(--accent); color: #fff;
+      width: 36px; height: 36px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #0b0d12;
+      font-family: var(--font-mono);
       font-weight: 700; font-size: 13px;
       display: grid; place-items: center;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
     }
-    .brand-title { font-weight: 700; font-size: 16px; line-height: 1.1; }
-    .brand-sub { font-size: 12px; color: var(--muted); }
+    .brand-title { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; line-height: 1.15; }
+    .brand-title span { color: var(--accent); font-family: var(--font-mono); font-weight: 500; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
 
     .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
@@ -62,23 +79,45 @@
       color: var(--text);
       padding: 8px 14px;
       border-radius: 8px;
-      font-size: 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
     }
 
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:hover:not(:disabled), .file-label:hover {
+      border-color: var(--border-hover);
+      background: #1d2433;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #08101a;
+      font-weight: 600;
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
     input[type="file"] { display: none; }
 
-    .status { font-size: 13px; color: var(--muted); }
-    .status.error { color: var(--danger); font-weight: 600; }
+    .status {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    .status.error { color: var(--danger); font-weight: 500; }
 
     main {
       max-width: 980px;
-      margin: 24px auto;
+      margin: 28px auto;
       padding: 0 16px 64px;
       display: flex;
       flex-direction: column;
@@ -87,11 +126,11 @@
 
     .page-wrapper {
       position: relative;
-      background: var(--panel);
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
       margin: 0 auto;
     }
     .page-wrapper.placing { cursor: crosshair; }
@@ -99,8 +138,8 @@
 
     .sig-box {
       position: absolute;
-      border: 2px dashed var(--accent);
-      background: rgba(29, 78, 216, 0.08);
+      border: 2px dashed #0284c7;
+      background: rgba(56, 189, 248, 0.14);
       border-radius: 6px;
       cursor: move;
       display: flex;
@@ -108,14 +147,15 @@
       justify-content: center;
       font-size: 12px;
       font-weight: 600;
-      color: var(--accent);
+      font-family: var(--font-mono);
+      color: #0369a1;
       user-select: none;
       touch-action: none;
     }
     .sig-box.signed {
       border-style: solid;
-      border-color: var(--signed);
-      background: rgba(21, 128, 61, 0.08);
+      border-color: #16a34a;
+      background: rgba(34, 197, 94, 0.08);
     }
     .sig-box img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
     .sig-box .label-text { pointer-events: none; padding: 0 8px; text-align: center; }
@@ -126,18 +166,19 @@
       bottom: -2px;
       width: 14px;
       height: 14px;
-      background: var(--accent);
+      background: #0284c7;
       border: 2px solid #fff;
       border-radius: 3px;
       cursor: nwse-resize;
       z-index: 2;
     }
-    .sig-box.signed .resize-handle { background: var(--signed); }
+    .sig-box.signed .resize-handle { background: #16a34a; }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(5, 7, 11, 0.72);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -149,20 +190,21 @@
     .modal {
       width: 100%;
       max-width: 540px;
-      background: var(--panel);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
     }
-    .modal h3 { margin: 0 0 12px; font-size: 18px; }
+    .modal h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
 
     .tabs {
       display: flex;
       gap: 6px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       background: var(--bg);
       padding: 4px;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border);
     }
     .tab-btn {
@@ -172,11 +214,16 @@
       padding: 7px 10px;
       border-radius: 6px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 500;
       color: var(--muted);
       justify-content: center;
     }
-    .tab-btn.active { background: var(--panel); color: var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+    .tab-btn:hover { background: transparent; color: var(--text); }
+    .tab-btn.active {
+      background: var(--panel);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
@@ -186,10 +233,11 @@
       border-radius: 8px;
       padding: 9px 12px;
       font-size: 14px;
-      background: #fff;
+      background: var(--bg);
       color: var(--text);
     }
-    .type-controls input { flex: 1; }
+    .type-controls input { flex: 1; outline: none; }
+    .type-controls input:focus, .type-controls select:focus { border-color: var(--accent); }
 
     .cursive-preview {
       border: 1px solid var(--border);
@@ -198,7 +246,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #fff;
+      background: #ffffff;
       padding: 12px;
       font-size: 46px;
       color: #0f172a;
@@ -208,13 +256,19 @@
     .font-dancing { font-family: "Dancing Script", Georgia, cursive; font-weight: 700; }
     .font-pacifico { font-family: "Pacifico", Georgia, cursive; }
 
-    .upload-box { border: 1.5px dashed var(--border); border-radius: 8px; padding: 16px; text-align: center; background: #fafbfd; }
+    .upload-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      text-align: center;
+      background: var(--bg);
+    }
     .upload-preview {
       margin-top: 12px;
       height: 120px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      background: #fff;
+      background: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -222,21 +276,36 @@
     }
     .upload-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
-    .pad-wrap { border: 1px solid var(--border); border-radius: 8px; background: #fff; touch-action: none; }
+    .pad-wrap {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      touch-action: none;
+      overflow: hidden;
+    }
     #sigPad { width: 100%; height: 180px; display: block; cursor: crosshair; }
 
-    .modal-actions { display: flex; justify-content: space-between; margin-top: 14px; gap: 10px; }
+    .modal-actions { display: flex; justify-content: space-between; margin-top: 16px; gap: 10px; }
 
     .empty-state {
       text-align: center;
-      padding: 64px 20px;
-      background: var(--panel);
+      padding: 72px 24px;
+      background: var(--bg-elevated);
       border: 1px dashed var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       color: var(--muted);
     }
+    .empty-state h2 { color: var(--text); margin: 0 0 10px; font-size: 20px; }
+    .empty-state p { margin: 0; font-size: 14px; line-height: 1.6; }
+    .empty-state strong { color: var(--accent); font-weight: 600; }
 
-    footer { text-align: center; padding: 20px 16px 36px; font-size: 12px; color: var(--muted); }
+    footer {
+      text-align: center;
+      padding: 20px 16px 36px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -244,8 +313,8 @@
     <div class="brand">
       <div class="brand-badge">SA</div>
       <div>
-        <div class="brand-title">Sheldon Anthony IO</div>
-        <div class="brand-sub">PDF Signature Area Signer</div>
+        <div class="brand-title">Sheldon Anthony <span>IO</span></div>
+        <div class="brand-sub">// pdf-signature-tool</div>
       </div>
     </div>
 
@@ -265,7 +334,7 @@
     <div class="empty-state">
       <h2>Upload a PDF to begin</h2>
       <p>
-        Click <strong>+ Add Signature Box</strong> and click any page to create a signature area.<br />
+        Click <strong>+ Add Signature Box</strong> and click any page to place a signature area.<br />
         Drag to move, drag the corner handle to resize, or click once to sign.
       </p>
     </div>
