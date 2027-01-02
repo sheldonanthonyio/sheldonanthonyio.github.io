@@ -112,19 +112,58 @@
       border: 2px dashed var(--accent);
       background: rgba(29, 78, 216, 0.08);
       border-radius: 6px;
-      cursor: pointer;
+      cursor: move;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 12px;
       font-weight: 600;
       color: var(--accent);
-      transition: transform 0.12s ease, background 0.12s ease;
+      user-select: none;
+      touch-action: none;
+      transition: background 0.12s ease, box-shadow 0.12s ease;
     }
 
-    .sig-box:hover { transform: scale(1.01); background: rgba(29, 78, 216, 0.15); }
-    .sig-box.signed { border-style: solid; border-color: var(--signed); background: rgba(21, 128, 61, 0.08); }
-    .sig-box img { max-width: 100%; max-height: 100%; object-fit: contain; pointer-events: none; }
+    .sig-box:hover {
+      background: rgba(29, 78, 216, 0.14);
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.18);
+    }
+
+    .sig-box.signed {
+      border-style: solid;
+      border-color: var(--signed);
+      background: rgba(21, 128, 61, 0.08);
+    }
+
+    .sig-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .sig-box .label-text {
+      pointer-events: none;
+      padding: 0 8px;
+      text-align: center;
+    }
+
+    .resize-handle {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 14px;
+      height: 14px;
+      background: var(--accent);
+      border: 2px solid #fff;
+      border-radius: 3px;
+      cursor: nwse-resize;
+      z-index: 2;
+    }
+
+    .sig-box.signed .resize-handle {
+      background: var(--signed);
+    }
 
     .modal-backdrop {
       position: fixed;
@@ -262,7 +301,8 @@
     <div class="empty-state">
       <h2>Upload a PDF to begin</h2>
       <p>
-        Auto-detection is disabled. Click <strong>+ Add Signature Box</strong> and click any page to create signature areas.
+        Click <strong>+ Add Signature Box</strong> and click any page to create a signature area.<br />
+        Drag to move, drag the corner handle to resize, or click once to sign.
       </p>
     </div>
   </main>
@@ -300,419 +340,4 @@
 
       <div class="tab-panel" data-panel="upload">
         <div class="upload-box">
-          <label class="file-label">
-            Choose Signature PNG
-            <input type="file" id="pngInput" accept="image/png,image/x-png" />
-          </label>
-          <div class="upload-preview" id="uploadPreview">
-            <span class="status">No PNG selected</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" id="clearActiveBtn">Clear</button>
-        <div style="display:flex; gap:8px;">
-          <button type="button" id="cancelPadBtn">Cancel</button>
-          <button type="button" id="savePadBtn" class="primary">Apply Signature</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-
-    const pdfInput = document.getElementById("pdfInput");
-    const viewer = document.getElementById("viewer");
-    const statusText = document.getElementById("statusText");
-    const addBoxBtn = document.getElementById("addBoxBtn");
-    const saveDesktopBtn = document.getElementById("saveDesktopBtn");
-
-    const modalBackdrop = document.getElementById("modalBackdrop");
-    const modalTitle = document.getElementById("modalTitle");
-    const tabButtons = [...document.querySelectorAll(".tab-btn")];
-    const tabPanels = [...document.querySelectorAll(".tab-panel")];
-
-    const sigPad = document.getElementById("sigPad");
-    const padCtx = sigPad.getContext("2d");
-
-    const typedSigInput = document.getElementById("typedSigInput");
-    const cursiveFontSelect = document.getElementById("cursiveFontSelect");
-    const cursivePreview = document.getElementById("cursivePreview");
-
-    const pngInput = document.getElementById("pngInput");
-    const uploadPreview = document.getElementById("uploadPreview");
-
-    let sourceFileName = "document";
-    let pdfBytes = null;
-    let pdfDoc = null;
-    let pagesMeta = [];
-    let areas = [];
-    let activeAreaId = null;
-    let activeMode = "draw";
-    let placingBoxMode = false;
-
-    let drawing = false;
-    let hasStroke = false;
-    let uploadedPngDataUrl = null;
-
-    padCtx.lineWidth = 3;
-    padCtx.lineCap = "round";
-    padCtx.strokeStyle = "#0f172a";
-
-    function setPlacingMode(enabled) {
-      placingBoxMode = enabled;
-      addBoxBtn.textContent = enabled ? "Click anywhere on a page..." : "+ Add Signature Box";
-      pagesMeta.forEach(p => p.wrapper.classList.toggle("placing", enabled));
-    }
-
-    function setMode(mode) {
-      activeMode = mode;
-      tabButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.mode === mode));
-      tabPanels.forEach(panel => panel.classList.toggle("active", panel.dataset.panel === mode));
-    }
-
-    tabButtons.forEach(btn => btn.addEventListener("click", () => setMode(btn.dataset.mode)));
-
-    function syncCursivePreview() {
-      const text = typedSigInput.value.trim() || "Sheldon Anthony";
-      cursivePreview.textContent = text;
-      cursivePreview.className = `cursive-preview ${cursiveFontSelect.value}`;
-    }
-
-    typedSigInput.addEventListener("input", syncCursivePreview);
-    cursiveFontSelect.addEventListener("change", syncCursivePreview);
-
-    function renderUploadedPreview(dataUrl) {
-      uploadedPngDataUrl = dataUrl || null;
-      uploadPreview.innerHTML = dataUrl
-        ? `<img src="${dataUrl}" alt="Uploaded signature PNG" />`
-        : `<span class="status">No PNG selected</span>`;
-    }
-
-    pngInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (file.type !== "image/png" && !/\.png$/i.test(file.name)) {
-        statusText.textContent = "Please choose a valid PNG file.";
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = () => renderUploadedPreview(reader.result);
-      reader.readAsDataURL(file);
-    });
-
-    function getPadPos(e) {
-      const rect = sigPad.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: ((clientX - rect.left) / rect.width) * sigPad.width,
-        y: ((clientY - rect.top) / rect.height) * sigPad.height,
-      };
-    }
-
-    function startDraw(e) {
-      e.preventDefault();
-      drawing = true;
-      hasStroke = true;
-      const { x, y } = getPadPos(e);
-      padCtx.beginPath();
-      padCtx.moveTo(x, y);
-    }
-
-    function moveDraw(e) {
-      if (!drawing) return;
-      e.preventDefault();
-      const { x, y } = getPadPos(e);
-      padCtx.lineTo(x, y);
-      padCtx.stroke();
-    }
-
-    function endDraw() { drawing = false; }
-
-    sigPad.addEventListener("pointerdown", startDraw);
-    sigPad.addEventListener("pointermove", moveDraw);
-    window.addEventListener("pointerup", endDraw);
-
-    document.getElementById("clearActiveBtn").addEventListener("click", () => {
-      if (activeMode === "draw") {
-        padCtx.clearRect(0, 0, sigPad.width, sigPad.height);
-        hasStroke = false;
-      } else if (activeMode === "type") {
-        typedSigInput.value = "";
-        syncCursivePreview();
-      } else if (activeMode === "upload") {
-        pngInput.value = "";
-        renderUploadedPreview(null);
-      }
-    });
-
-    document.getElementById("cancelPadBtn").addEventListener("click", closeModal);
-
-    async function renderTypedSignatureToPng() {
-      const text = typedSigInput.value.trim();
-      if (!text) return null;
-      if (document.fonts && document.fonts.ready) await document.fonts.ready;
-
-      const canvas = document.createElement("canvas");
-      canvas.width = 720;
-      canvas.height = 220;
-      const ctx = canvas.getContext("2d");
-
-      const selectedOpt = cursiveFontSelect.options[cursiveFontSelect.selectedIndex];
-      ctx.font = selectedOpt?.dataset.font || "700 58px 'Dancing Script', Georgia, cursive";
-      ctx.fillStyle = "#0f172a";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      const maxWidth = canvas.width - 48;
-      const measured = ctx.measureText(text).width;
-      if (measured > maxWidth) {
-        const scale = maxWidth / measured;
-        ctx.save();
-        ctx.translate(canvas.width / 2, canvas.height / 2);
-        ctx.scale(scale, scale);
-        ctx.fillText(text, 0, 0);
-        ctx.restore();
-      } else {
-        ctx.fillText(text, canvas.width / 2, canvas.height / 2);
-      }
-      return canvas.toDataURL("image/png");
-    }
-
-    async function normalizeUploadedPng(dataUrl) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = 720;
-          canvas.height = 220;
-          const ctx = canvas.getContext("2d");
-          const pad = 16;
-          const ratio = Math.min(
-            (canvas.width - pad * 2) / img.width,
-            (canvas.height - pad * 2) / img.height
-          );
-          const w = img.width * ratio;
-          const h = img.height * ratio;
-          ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
-          resolve(canvas.toDataURL("image/png"));
-        };
-        img.onerror = reject;
-        img.src = dataUrl;
-      });
-    }
-
-    document.getElementById("savePadBtn").addEventListener("click", async () => {
-      if (!activeAreaId) return;
-      const area = areas.find(a => a.id === activeAreaId);
-      if (!area) return;
-
-      let finalDataUrl = null;
-      if (activeMode === "draw" && hasStroke) finalDataUrl = sigPad.toDataURL("image/png");
-      else if (activeMode === "type") finalDataUrl = await renderTypedSignatureToPng();
-      else if (activeMode === "upload" && uploadedPngDataUrl) {
-        finalDataUrl = await normalizeUploadedPng(uploadedPngDataUrl);
-      }
-
-      if (!finalDataUrl) return;
-
-      area.dataUrl = finalDataUrl;
-      area.mode = activeMode;
-      area.typedText = typedSigInput.value;
-      area.fontClass = cursiveFontSelect.value;
-      area.el.classList.add("signed");
-      area.el.innerHTML = `<img src="${area.dataUrl}" alt="${area.label}" />`;
-
-      updateStatus();
-      closeModal();
-    });
-
-    function openModal(area) {
-      activeAreaId = area.id;
-      modalTitle.textContent = `Sign: ${area.label}`;
-      padCtx.clearRect(0, 0, sigPad.width, sigPad.height);
-      hasStroke = false;
-      typedSigInput.value = area.typedText || "";
-      cursiveFontSelect.value = area.fontClass || "font-dancing";
-      syncCursivePreview();
-      pngInput.value = "";
-      renderUploadedPreview(area.mode === "upload" ? area.dataUrl : null);
-      setMode(area.mode || "draw");
-
-      if (area.mode === "draw" && area.dataUrl) {
-        const img = new Image();
-        img.onload = () => {
-          padCtx.drawImage(img, 0, 0, sigPad.width, sigPad.height);
-          hasStroke = true;
-        };
-        img.src = area.dataUrl;
-      }
-      modalBackdrop.classList.add("open");
-    }
-
-    function closeModal() {
-      modalBackdrop.classList.remove("open");
-      activeAreaId = null;
-    }
-
-    pdfInput.addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      sourceFileName = file.name.replace(/\.pdf$/i, "") || "document";
-      pdfBytes = await file.arrayBuffer();
-      pdfDoc = await pdfjsLib.getDocument({ data: pdfBytes.slice(0) }).promise;
-
-      viewer.innerHTML = "";
-      pagesMeta = [];
-      areas = [];
-      addBoxBtn.disabled = false;
-      saveDesktopBtn.disabled = false;
-
-      // Render pages only — no signature detection or auto-created boxes
-      for (let p = 1; p <= pdfDoc.numPages; p++) {
-        const page = await pdfDoc.getPage(p);
-        const viewport = page.getViewport({ scale: 1.35 });
-
-        const wrapper = document.createElement("div");
-        wrapper.className = "page-wrapper";
-        wrapper.style.width = `${viewport.width}px`;
-        wrapper.style.height = `${viewport.height}px`;
-
-        const canvas = document.createElement("canvas");
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        wrapper.appendChild(canvas);
-
-        await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
-
-        wrapper.addEventListener("click", (ev) => {
-          if (!placingBoxMode) return;
-          const rect = wrapper.getBoundingClientRect();
-          const w = 180;
-          const h = 64;
-          const x = Math.max(0, Math.min(ev.clientX - rect.left - w / 2, rect.width - w));
-          const y = Math.max(0, Math.min(ev.clientY - rect.top - h / 2, rect.height - h));
-
-          createArea({
-            pageIndex: p - 1,
-            x, y, w, h,
-            label: `Signature ${areas.length + 1}`,
-          });
-          setPlacingMode(false);
-          updateStatus();
-        });
-
-        viewer.appendChild(wrapper);
-        pagesMeta.push({ pageIndex: p - 1, viewport, wrapper });
-      }
-
-      setPlacingMode(false);
-      updateStatus();
-    });
-
-    function createArea({ pageIndex, x, y, w, h, label }) {
-      const pageMeta = pagesMeta[pageIndex];
-      const id = `area_${crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)}`;
-
-      const el = document.createElement("button");
-      el.type = "button";
-      el.className = "sig-box";
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-      el.style.width = `${w}px`;
-      el.style.height = `${h}px`;
-      el.textContent = label;
-
-      const area = {
-        id,
-        pageIndex,
-        x, y, w, h,
-        label,
-        dataUrl: null,
-        mode: "draw",
-        typedText: "",
-        fontClass: "font-dancing",
-        el,
-      };
-
-      el.addEventListener("click", (e) => {
-        e.stopPropagation();
-        openModal(area);
-      });
-
-      pageMeta.wrapper.appendChild(el);
-      areas.push(area);
-    }
-
-    addBoxBtn.addEventListener("click", () => setPlacingMode(!placingBoxMode));
-
-    function updateStatus() {
-      const signedCount = areas.filter(a => a.dataUrl).length;
-      statusText.textContent = `${areas.length} manual area(s) • ${signedCount} signed`;
-    }
-
-    async function buildSignedPdfBlob() {
-      const doc = await PDFLib.PDFDocument.load(pdfBytes);
-      const pages = doc.getPages();
-
-      for (const area of areas) {
-        if (!area.dataUrl) continue;
-        const page = pages[area.pageIndex];
-        const meta = pagesMeta[area.pageIndex];
-        const pngImage = await doc.embedPng(area.dataUrl);
-
-        const scaleX = page.getWidth() / meta.viewport.width;
-        const scaleY = page.getHeight() / meta.viewport.height;
-
-        const pdfX = area.x * scaleX;
-        const pdfW = area.w * scaleX;
-        const pdfH = area.h * scaleY;
-        const pdfY = page.getHeight() - (area.y + area.h) * scaleY;
-
-        page.drawImage(pngImage, { x: pdfX, y: pdfY, width: pdfW, height: pdfH });
-      }
-
-      const outBytes = await doc.save();
-      return new Blob([outBytes], { type: "application/pdf" });
-    }
-
-    saveDesktopBtn.addEventListener("click", async () => {
-      if (!pdfBytes) return;
-      const suggestedName = `${sourceFileName}-signed-sheldon-anthony-io.pdf`;
-      const blob = await buildSignedPdfBlob();
-
-      if (window.showSaveFilePicker) {
-        try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName,
-            startIn: "desktop",
-            types: [{ description: "PDF Document", accept: { "application/pdf": [".pdf"] } }],
-          });
-          const writable = await handle.createWritable();
-          await writable.write(blob);
-          await writable.close();
-          statusText.textContent = `Saved ${handle.name}`;
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      }
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = suggestedName;
-      a.click();
-      URL.revokeObjectURL(url);
-      statusText.textContent = `Downloaded ${suggestedName}`;
-    });
-  </script>
-</body>
-</html>
+          <label class="file
