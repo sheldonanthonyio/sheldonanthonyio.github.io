@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sheldon Anthony IO Orbital Drift</title>
+    <title>Orbital Drift</title>
     <!-- Tailwind CSS for clean glassmorphic UI overlays -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts for crisp sci-fi typography -->
@@ -86,6 +86,48 @@
         .hud-value {
             font-variant-numeric: tabular-nums;
         }
+
+        /* Non-intrusive fixed bottom ad container */
+        #ad-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            z-index: 99998;
+            background: rgba(5, 8, 20, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 0;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+
+        #ad-container.ad-hidden {
+            transform: translateY(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #ad-close-btn {
+            position: absolute;
+            top: -22px;
+            right: 10px;
+            background: rgba(11, 17, 38, 0.85);
+            color: rgba(148, 163, 184, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-bottom: none;
+            border-radius: 6px 6px 0 0;
+            font-size: 11px;
+            line-height: 1;
+            padding: 4px 9px;
+            cursor: pointer;
+            transition: color 0.15s ease, background 0.15s ease;
+        }
+
+        #ad-close-btn:hover {
+            color: #ffffff;
+            background: rgba(30, 41, 59, 0.95);
+        }
     </style>
 </head>
 <body class="relative w-screen h-screen overflow-hidden">
@@ -155,7 +197,7 @@
     </div>
 
     <!-- Bottom Touch Control Hints / Quick Actions (Mobile & Desktop) -->
-    <div id="bottomControls" class="pointer-events-none fixed inset-x-0 bottom-0 p-4 flex justify-between items-end z-20 opacity-0 transition-opacity duration-300">
+    <div id="bottomControls" class="pointer-events-none fixed inset-x-0 bottom-[100px] p-4 flex justify-between items-end z-20 opacity-0 transition-all duration-300">
         <!-- Flip Orbit Button -->
         <button id="touchFlipBtn" class="pointer-events-auto glass-panel rounded-2xl px-4 py-3 text-xs sm:text-sm font-display font-semibold tracking-wider text-cyan-200 active:scale-95 active:bg-cyan-500/20 flex items-center gap-2 cursor-pointer">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -269,6 +311,17 @@
                 RETRY
             </button>
         </div>
+    </div>
+
+    <!-- Dedicated Non-Intrusive Bottom Ad Banner -->
+    <div id="ad-container">
+        <button id="ad-close-btn" type="button" title="Hide Ad" aria-label="Hide Advertisement">✕</button>
+        <!-- BEGIN AADS AD UNIT 2468063 -->
+        <div id="frame" style="width: 100%;margin: auto;position: relative; z-index: 99998;">
+          <iframe data-aa='2468063' src='//acceptable.a-ads.com/2468063/?size=Adaptive'
+            style='border:0; padding:0; width:70%; height:auto; overflow:hidden;display: block;margin: auto'></iframe>
+        </div>
+        <!-- END AADS AD UNIT 2468063 -->
     </div>
 
     <script>
@@ -445,6 +498,8 @@
             restartBtn: document.getElementById('restartBtn'),
             touchFlipBtn: document.getElementById('touchFlipBtn'),
             touchBoostBtn: document.getElementById('touchBoostBtn'),
+            adContainer: document.getElementById('ad-container'),
+            adCloseBtn: document.getElementById('ad-close-btn'),
         };
 
         // Sync mute icon on startup
@@ -531,6 +586,13 @@
         // ============================================================
         // 4. RESPONSIVE RESIZE HANDLER
         // ============================================================
+        function getAdSafeInset() {
+            if (!ui.adContainer || ui.adContainer.classList.contains('ad-hidden')) {
+                return 0;
+            }
+            return Math.min(ui.adContainer.offsetHeight || 96, 120);
+        }
+
         function resize() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             width = window.innerWidth;
@@ -539,13 +601,17 @@
             canvas.height = Math.floor(height * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+            const adInset = getAdSafeInset();
+            const safeHeight = Math.max(240, height - adInset);
+
             cx = width / 2;
-            cy = height / 2;
-            minDim = Math.min(width, height);
+            cy = safeHeight / 2;
+            minDim = Math.min(width, safeHeight);
 
             player.minRadius = Math.max(58, minDim * 0.14);
             player.maxRadius = Math.max(150, minDim * 0.42);
             player.targetRadius = Math.max(player.minRadius, Math.min(player.maxRadius, player.targetRadius));
+            player.radius = Math.max(player.minRadius, Math.min(player.maxRadius, player.radius));
 
             // Rebuild starfield on resize
             stars.length = 0;
@@ -564,258 +630,14 @@
         window.addEventListener('resize', resize);
         resize();
 
-        // ============================================================
-        // 5. UI & HUD HELPERS
-        // ============================================================
-        function renderShields() {
-            ui.shields.innerHTML = '';
-            for (let i = 0; i < MAX_SHIELDS; i++) {
-                const active = i < shields;
-                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                svg.setAttribute('viewBox', '0 0 24 24');
-                svg.setAttribute('class', `w-4 h-4 sm:w-5 sm:h-5 transition-all duration-300 ${
-                    active ? 'text-cyan-400 drop-shadow-[0_0_6px_rgba(34,211,238,0.85)]' : 'text-slate-700'
-                }`);
-                svg.innerHTML = `<path fill="currentColor" d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>`;
-                ui.shields.appendChild(svg);
-            }
-        }
-
-        function updateHUD() {
-            ui.score.textContent = Math.floor(score).toLocaleString();
-            ui.multiplier.textContent = `x${multiplier}`;
-            ui.multiplier.className = `font-display text-xl sm:text-2xl font-bold hud-value ${
-                multiplier >= 6 ? 'text-amber-300' : multiplier >= 3 ? 'text-fuchsia-400' : 'text-cyan-300'
-            }`;
-            const barPct = multiplier > 1 ? Math.max(0, (comboTimer / COMBO_DURATION) * 100) : 0;
-            ui.comboBar.style.width = `${barPct}%`;
-            if (score > highScore) {
-                highScore = Math.floor(score);
-                ui.highScore.textContent = highScore.toLocaleString();
-            }
-        }
-
-        function setOverlayVisibility() {
-            ui.startScreen.classList.toggle('hidden', gameState !== STATE.MENU);
-            ui.pauseScreen.classList.toggle('hidden', gameState !== STATE.PAUSED);
-            ui.gameOverScreen.classList.toggle('hidden', gameState !== STATE.GAMEOVER);
-
-            const inGame = gameState === STATE.PLAYING || gameState === STATE.PAUSED;
-            ui.hud.classList.toggle('opacity-0', !inGame);
-            ui.hud.classList.toggle('opacity-100', inGame);
-            ui.bottomControls.classList.toggle('opacity-0', gameState !== STATE.PLAYING);
-            ui.bottomControls.classList.toggle('opacity-100', gameState === STATE.PLAYING);
-        }
-
-        // ============================================================
-        // 6. GAME LIFECYCLE
-        // ============================================================
-        function resetGame() {
-            score = 0;
-            shardsCollected = 0;
-            multiplier = 1;
-            peakMultiplier = 1;
-            comboTimer = 0;
-            shields = MAX_SHIELDS;
-            difficultyTime = 0;
-            screenShake = 0;
-            hitstop = 0;
-            asteroidTimer = 0.8;
-            shardTimer = 1.0;
-
-            asteroids = [];
-            shards = [];
-            particles = [];
-            floatingTexts = [];
-            shipTrail = [];
-
-            player.angle = -Math.PI / 2;
-            player.targetRadius = (player.minRadius + player.maxRadius) * 0.5;
-            player.radius = player.targetRadius;
-            player.direction = 1;
-            player.boostTimer = 0;
-            player.invulnTimer = 1.0;
-
-            renderShields();
-            updateHUD();
-        }
-
-        function startGame() {
-            sound.init();
-            resetGame();
-            gameState = STATE.PLAYING;
-            setOverlayVisibility();
-        }
-
-        function togglePause() {
-            if (gameState === STATE.PLAYING) {
-                gameState = STATE.PAUSED;
-                setOverlayVisibility();
-            } else if (gameState === STATE.PAUSED) {
-                gameState = STATE.PLAYING;
-                lastTime = performance.now();
-                setOverlayVisibility();
-            }
-        }
-
-        function triggerGameOver() {
-            gameState = STATE.GAMEOVER;
-            sound.playGameOver();
-
-            const prevBest = parseInt(localStorage.getItem('orbitalDriftHighScore') || '0', 10);
-            const finalScoreInt = Math.floor(score);
-            const isNewRecord = finalScoreInt > prevBest;
-            if (isNewRecord) {
-                localStorage.setItem('orbitalDriftHighScore', String(finalScoreInt));
-                highScore = finalScoreInt;
-            }
-
-            ui.finalScore.textContent = finalScoreInt.toLocaleString();
-            ui.finalHighScore.textContent = highScore.toLocaleString();
-            ui.finalShards.textContent = shardsCollected;
-            ui.finalPeakCombo.textContent = `x${peakMultiplier}`;
-            ui.newRecordBadge.classList.toggle('hidden', !isNewRecord);
-
-            setOverlayVisibility();
-        }
-
-        // ============================================================
-        // 7. PLAYER ACTIONS & INPUT
-        // ============================================================
-        function flipOrbit() {
-            if (gameState !== STATE.PLAYING) return;
-            player.direction *= -1;
-            sound.playFlip();
-            spawnBurst(player.x, player.y, '#22d3ee', 8, 90);
-        }
-
-        function triggerBoost() {
-            if (gameState !== STATE.PLAYING) return;
-            if (player.boostTimer <= 0.1) {
-                player.boostTimer = 0.35;
-                sound.playBoost();
-                spawnBurst(player.x, player.y, '#e879f9', 14, 150);
-            }
-        }
-
-        // Keyboard controls
-        window.addEventListener('keydown', (e) => {
-            const code = e.code;
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) {
-                e.preventDefault();
-            }
-
-            if (code === 'KeyM') {
-                sound.toggleMute();
-                updateMuteIcon();
-                return;
-            }
-
-            if (code === 'KeyP' || code === 'Escape') {
-                togglePause();
-                return;
-            }
-
-            if (gameState === STATE.MENU && (code === 'Space' || code === 'Enter')) {
-                startGame();
-                return;
-            }
-
-            if (gameState === STATE.GAMEOVER && (code === 'Space' || code === 'Enter' || code === 'KeyR')) {
-                startGame();
-                return;
-            }
-
-            if (gameState !== STATE.PLAYING) return;
-
-            if (code === 'Space') {
-                flipOrbit();
-            } else if (code === 'ShiftLeft' || code === 'ShiftRight') {
-                triggerBoost();
-            } else if (code === 'ArrowUp' || code === 'KeyW') {
-                keys.up = true;
-            } else if (code === 'ArrowDown' || code === 'KeyS') {
-                keys.down = true;
-            } else if (code === 'ArrowLeft' || code === 'KeyA') {
-                if (!keys.left && player.direction !== -1) flipOrbit();
-                keys.left = true;
-            } else if (code === 'ArrowRight' || code === 'KeyD') {
-                if (!keys.right && player.direction !== 1) flipOrbit();
-                keys.right = true;
-            }
-        });
-
-        window.addEventListener('keyup', (e) => {
-            const code = e.code;
-            if (code === 'ArrowUp' || code === 'KeyW') keys.up = false;
-            if (code === 'ArrowDown' || code === 'KeyS') keys.down = false;
-            if (code === 'ArrowLeft' || code === 'KeyA') keys.left = false;
-            if (code === 'ArrowRight' || code === 'KeyD') keys.right = false;
-        });
-
-        // Canvas click/tap to flip orbit (ignoring UI buttons)
-        canvas.addEventListener('pointerdown', (e) => {
-            if (gameState !== STATE.PLAYING) return;
-            sound.init();
-            // Right click or double-tap/top area boosts, standard tap flips
-            if (e.button === 2) {
-                triggerBoost();
-            } else {
-                flipOrbit();
-            }
-        });
-
-        // UI button bindings
-        ui.startBtn.addEventListener('click', startGame);
-        ui.resumeBtn.addEventListener('click', togglePause);
-        ui.pauseBtn.addEventListener('click', togglePause);
-        ui.restartFromPauseBtn.addEventListener('click', startGame);
-        ui.restartBtn.addEventListener('click', startGame);
-        ui.muteBtn.addEventListener('click', () => {
-            sound.init();
-            sound.toggleMute();
-            updateMuteIcon();
-        });
-
-        ui.touchFlipBtn.addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            sound.init();
-            flipOrbit();
-        });
-        ui.touchBoostBtn.addEventListener('pointerdown', (e) => {
-            e.stopPropagation();
-            sound.init();
-            triggerBoost();
-        });
-
-        // ============================================================
-        // 8. SPAWNERS & PARTICLE EFFECTS
-        // ============================================================
-        function spawnBurst(x, y, color, count, speed = 130) {
-            for (let i = 0; i < count; i++) {
-                const a = Math.random() * Math.PI * 2;
-                const s = (Math.random() * 0.7 + 0.3) * speed;
-                particles.push({
-                    x,
-                    y,
-                    vx: Math.cos(a) * s,
-                    vy: Math.sin(a) * s,
-                    life: 0.4 + Math.random() * 0.35,
-                    maxLife: 0.75,
-                    size: Math.random() * 3 + 1.5,
-                    color,
-                });
-            }
-        }
-
-        function spawnFloatingText(x, y, text, color) {
-            floatingTexts.push({
-                x,
-                y,
-                text,
-                color,
-                life: 0.9,
-                maxLife: 0.9,
+        // Allow collapsing/dismissing the ad banner for full-screen play
+        if (ui.adCloseBtn) {
+            ui.adCloseBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                ui.adContainer.classList.add('ad-hidden');
+                ui.bottomControls.classList.remove('bottom-[100px]');
+                ui.bottomControls.classList.add('bottom-0');
+                resize();
             });
         }
 
