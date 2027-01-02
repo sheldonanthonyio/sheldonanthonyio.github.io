@@ -3,40 +3,78 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTML5 Photo Filter Studio</title>
+  <title>Sheldon Anthony IO — Photo Filter Studio</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #121212;
-      color: #f1f1f1;
+      background: #0d0d0f;
+      color: #f4f4f5;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 24px 16px;
+      padding: 20px 16px;
     }
-    h1 { font-size: 1.5rem; margin-bottom: 16px; font-weight: 600; }
+    .brand-header {
+      width: 100%;
+      max-width: 1220px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding: 12px 18px;
+      background: #16161a;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+    }
+    .brand-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .brand-title h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+    }
+    .brand-badge {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #60a5fa;
+      font-weight: 600;
+      background: rgba(59, 130, 246, 0.12);
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, 0.28);
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: #a1a1aa;
+    }
     .app {
       display: grid;
-      grid-template-columns: 1fr 330px;
+      grid-template-columns: 1fr 370px;
       gap: 20px;
       width: 100%;
-      max-width: 1120px;
+      max-width: 1220px;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .app { grid-template-columns: 1fr; }
+      .brand-header { flex-direction: column; align-items: flex-start; gap: 4px; }
     }
     .canvas-panel {
-      background: #1e1e1e;
+      background: #16161a;
       border-radius: 12px;
       padding: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 440px;
-      border: 1px solid #2e2e2e;
+      min-height: 520px;
+      border: 1px solid #27272a;
       position: relative;
       overflow: hidden;
     }
@@ -48,15 +86,13 @@
     }
     canvas {
       max-width: 100%;
-      max-height: 70vh;
+      max-height: 72vh;
       border-radius: 6px;
       display: block;
       user-select: none;
       -webkit-user-drag: none;
     }
-    canvas.crop-active {
-      cursor: crosshair;
-    }
+    canvas.crop-active { cursor: crosshair; }
     .crop-box {
       position: absolute;
       border: 2px dashed #ffffff;
@@ -65,9 +101,10 @@
       display: none;
     }
     .placeholder {
-      color: #888;
+      color: #71717a;
       text-align: center;
       padding: 40px 20px;
+      font-size: 0.95rem;
     }
     .crop-hint {
       margin-top: 10px;
@@ -76,34 +113,35 @@
       display: none;
     }
     .controls {
-      background: #1e1e1e;
+      background: #16161a;
       border-radius: 12px;
-      padding: 20px;
-      border: 1px solid #2e2e2e;
+      padding: 18px;
+      border: 1px solid #27272a;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      max-height: 82vh;
+      overflow-y: auto;
     }
-    .btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
     button, .file-label {
       flex: 1;
       padding: 9px 12px;
       border: none;
       border-radius: 8px;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
       text-align: center;
       transition: background 0.15s ease, opacity 0.15s ease;
     }
-    button:disabled {
-      background: #2e2e2e !important;
-      color: #666 !important;
+    button:disabled, select:disabled, input[type="range"]:disabled {
+      opacity: 0.45;
       cursor: not-allowed;
+    }
+    button:disabled {
+      background: #27272a !important;
+      color: #52525b !important;
     }
     .file-label { background: #2563eb; color: #fff; }
     .file-label:hover { background: #1d4ed8; }
@@ -111,72 +149,108 @@
     .btn-save { background: #16a34a; color: #fff; }
     .btn-save:hover:not(:disabled) { background: #15803d; }
     .btn-tool {
-      background: #2a2a2a;
-      color: #e5e5e5;
-      font-size: 0.8rem;
+      background: #222227;
+      color: #e4e4e7;
+      font-size: 0.75rem;
       font-weight: 500;
-      padding: 8px 6px;
+      padding: 7px 5px;
+      border: 1px solid #2e2e36;
     }
-    .btn-tool:hover:not(:disabled) { background: #3a3a3a; }
+    .btn-tool:hover:not(:disabled) { background: #2f2f38; }
     .btn-tool.active {
       background: #2563eb;
       color: #fff;
+      border-color: #3b82f6;
     }
-    .btn-apply {
-      background: #16a34a;
-      color: #fff;
-      font-size: 0.82rem;
-    }
+    .btn-apply { background: #16a34a; color: #fff; font-size: 0.82rem; }
     .btn-apply:hover:not(:disabled) { background: #15803d; }
-    .btn-reset { background: #333; color: #fff; }
-    .btn-reset:hover:not(:disabled) { background: #444; }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .slider-group {
+    .btn-reset { background: #27272a; color: #fff; }
+    .btn-reset:hover:not(:disabled) { background: #3f3f46; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .export-box {
+      background: #1c1c22;
+      border: 1px solid #2e2e36;
+      border-radius: 10px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 10px;
     }
+    .export-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .export-row label {
+      font-size: 0.8rem;
+      color: #d4d4d8;
+      font-weight: 600;
+    }
+    select {
+      background: #222227;
+      color: #f4f4f5;
+      border: 1px solid #3f3f46;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      outline: none;
+    }
+    .preset-category {
+      font-size: 0.68rem;
+      color: #93c5fd;
+      margin-top: 6px;
+      margin-bottom: -4px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .slider-group { display: flex; flex-direction: column; gap: 4px; }
     .slider-header {
       display: flex;
       justify-content: space-between;
-      font-size: 0.83rem;
-      color: #ccc;
+      font-size: 0.82rem;
+      color: #d4d4d8;
     }
-    input[type="range"] {
-      width: 100%;
-      accent-color: #2563eb;
-      cursor: pointer;
+    .slider-note {
+      font-size: 0.7rem;
+      color: #71717a;
     }
+    input[type="range"] { width: 100%; accent-color: #3b82f6; cursor: pointer; }
     .section-title {
       font-size: 0.72rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #888;
-      margin-top: 2px;
+      letter-spacing: 0.07em;
+      color: #a1a1aa;
+      margin-top: 4px;
       margin-bottom: -6px;
+      border-bottom: 1px solid #27272a;
+      padding-bottom: 4px;
+      font-weight: 700;
     }
-    .crop-actions {
-      display: none;
-      gap: 8px;
+    .crop-actions { display: none; gap: 8px; }
+    .brand-footer {
+      margin-top: 16px;
+      font-size: 0.76rem;
+      color: #71717a;
+      text-align: center;
     }
   </style>
 </head>
 <body>
-  <h1>HTML5 Photo Filter Studio</h1>
+  <header class="brand-header">
+    <div class="brand-title">
+      <h1>Sheldon Anthony IO</h1>
+      <span class="brand-badge">Photo Filter Studio</span>
+    </div>
+    <div class="brand-sub">44 Pro Presets &bull; PNG / JPEG / WebP Full-Resolution Export</div>
+  </header>
 
   <div class="app">
     <div class="canvas-panel">
       <div class="placeholder" id="placeholder">
-        Upload a photo to start editing and applying filters.
+        Upload a photo to start editing with Sheldon Anthony IO Pro Presets.
       </div>
       <div class="canvas-wrapper" id="canvasWrapper">
         <canvas id="canvas"></canvas>
@@ -191,7 +265,27 @@
       <div class="btn-row">
         <label class="file-label" for="upload">Upload Photo</label>
         <input type="file" id="upload" accept="image/*" />
-        <button class="btn-save" id="saveBtn" disabled>Save Photo</button>
+      </div>
+
+      <div class="section-title">Export Settings</div>
+      <div class="export-box">
+        <div class="export-row">
+          <label for="exportFormat">Format</label>
+          <select id="exportFormat" disabled>
+            <option value="image/png">PNG (Lossless)</option>
+            <option value="image/jpeg">JPEG (Compressed)</option>
+            <option value="image/webp">WebP (Modern)</option>
+          </select>
+        </div>
+        <div class="slider-group">
+          <div class="slider-header">
+            <span>Quality</span>
+            <span id="qualityVal">92%</span>
+          </div>
+          <input type="range" id="exportQuality" min="10" max="100" value="92" disabled />
+          <div class="slider-note" id="qualityNote">PNG is lossless — quality slider applies to JPEG &amp; WebP.</div>
+        </div>
+        <button class="btn-save" id="saveBtn" disabled>Save as PNG</button>
       </div>
 
       <div class="section-title">Transform &amp; Crop</div>
@@ -207,17 +301,85 @@
         <button class="btn-tool" id="cancelCropBtn">Cancel</button>
       </div>
 
-      <div class="section-title">Presets</div>
+      <div class="section-title">44 Professional Presets</div>
+
+      <div class="preset-category">Essential</div>
       <div class="grid-3">
-        <button class="btn-tool preset-btn" data-preset="normal" disabled>Normal</button>
-        <button class="btn-tool preset-btn" data-preset="vintage" disabled>Vintage</button>
-        <button class="btn-tool preset-btn" data-preset="bw" disabled>B&amp;W</button>
+        <button class="btn-tool preset-btn active" data-preset="normal" disabled>Normal</button>
+        <button class="btn-tool preset-btn" data-preset="auto" disabled>Auto Enhance</button>
+        <button class="btn-tool preset-btn" data-preset="crisp" disabled>Crisp HDR</button>
         <button class="btn-tool preset-btn" data-preset="vivid" disabled>Vivid</button>
-        <button class="btn-tool preset-btn" data-preset="warm" disabled>Warm</button>
-        <button class="btn-tool preset-btn" data-preset="cool" disabled>Cool</button>
+        <button class="btn-tool preset-btn" data-preset="matte" disabled>Soft Matte</button>
+        <button class="btn-tool preset-btn" data-preset="punchy" disabled>Punchy</button>
       </div>
 
-      <div class="section-title">Adjustments</div>
+      <div class="preset-category">Black &amp; White / Monochrome</div>
+      <div class="grid-3">
+        <button class="btn-tool preset-btn" data-preset="bw" disabled>Classic B&amp;W</button>
+        <button class="btn-tool preset-btn" data-preset="noir" disabled>Film Noir</button>
+        <button class="btn-tool preset-btn" data-preset="silver" disabled>Silver</button>
+        <button class="btn-tool preset-btn" data-preset="fadebw" disabled>Faded B&amp;W</button>
+        <button class="btn-tool preset-btn" data-preset="dramaticbw" disabled>Dramatic</button>
+        <button class="btn-tool preset-btn" data-preset="sepia" disabled>Sepia Tone</button>
+      </div>
+
+      <div class="preset-category">Film &amp; Analog</div>
+      <div class="grid-3">
+        <button class="btn-tool preset-btn" data-preset="portra" disabled>Portra Warm</button>
+        <button class="btn-tool preset-btn" data-preset="kodak" disabled>Kodachrome</button>
+        <button class="btn-tool preset-btn" data-preset="polaroid" disabled>Polaroid</button>
+        <button class="btn-tool preset-btn" data-preset="vintage" disabled>Vintage 70s</button>
+        <button class="btn-tool preset-btn" data-preset="faded" disabled>Faded Film</button>
+        <button class="btn-tool preset-btn" data-preset="retro" disabled>Retro Gold</button>
+      </div>
+
+      <div class="preset-category">Cinema &amp; Mood</div>
+      <div class="grid-3">
+        <button class="btn-tool preset-btn" data-preset="golden" disabled>Golden Hour</button>
+        <button class="btn-tool preset-btn" data-preset="arctic" disabled>Arctic Cool</button>
+        <button class="btn-tool preset-btn" data-preset="moody" disabled>Moody Dark</button>
+        <button class="btn-tool preset-btn" data-preset="emerald" disabled>Emerald</button>
+        <button class="btn-tool preset-btn" data-preset="sunset" disabled>Sunset Glow</button>
+        <button class="btn-tool preset-btn" data-preset="cyber" disabled>Cyber Tint</button>
+      </div>
+
+      <div class="preset-category">Editorial &amp; Portrait</div>
+      <div class="grid-3">
+        <button class="btn-tool preset-btn" data-preset="vogue" disabled>Vogue Clean</button>
+        <button class="btn-tool preset-btn" data-preset="highkey" disabled>High Key</button>
+        <button class="btn-tool preset-btn" data-preset="lowkey" disabled>Low Key</button>
+        <button class="btn-tool preset-btn" data-preset="bronzed" disabled>Bronzed Skin</button>
+        <button class="btn-tool preset-btn" data-preset="airy" disabled>Airy Pastel</button>
+      </div>
+
+      <div class="preset-category">Street &amp; Urban</div>
+      <div class="grid-3">
+        <button class="btn-tool preset-btn" data-preset="streetgrit" disabled>Street Grit</button>
+        <button class="btn-tool preset-btn" data-preset="tokyo" disabled>Tokyo Night</button>
+        <button class="btn-tool preset-btn" data-preset="concrete" disabled>Concrete</button>
+        <button class="btn-tool preset-btn" data-preset="asphalt" disabled>Asphalt</button>
+        <button class="btn-tool preset-btn" data-preset="neonrain" disabled>Neon Rain</button>
+      </div>
+
+      <div class="preset-category">Landscape &amp; Architecture</div>
+      <div class="grid-3">
+        <button class="btn-tool preset-btn" data-preset="nordic" disabled>Nordic Mist</button>
+        <button class="btn-tool preset-btn" data-preset="alpine" disabled>Alpine Crisp</button>
+        <button class="btn-tool preset-btn" data-preset="desert" disabled>Desert Clay</button>
+        <button class="btn-tool preset-btn" data-preset="forest" disabled>Deep Forest</button>
+        <button class="btn-tool preset-btn" data-preset="architect" disabled>Arch Clean</button>
+      </div>
+
+      <div class="preset-category">Commercial &amp; Film Stock</div>
+      <div class="grid-3">
+        <button class="btn-tool preset-btn" data-preset="cinestill" disabled>CineStill 800</button>
+        <button class="btn-tool preset-btn" data-preset="ektar" disabled>Ektar 100</button>
+        <button class="btn-tool preset-btn" data-preset="provia" disabled>Fuji Provia</button>
+        <button class="btn-tool preset-btn" data-preset="ilford" disabled>Ilford HP5</button>
+        <button class="btn-tool preset-btn" data-preset="bleach" disabled>Bleach Bypass</button>
+      </div>
+
+      <div class="section-title">Manual Adjustments</div>
 
       <div class="slider-group">
         <div class="slider-header"><span>Brightness</span><span id="brightnessVal">100%</span></div>
@@ -258,6 +420,10 @@
     </div>
   </div>
 
+  <footer class="brand-footer">
+    &copy; 2027 Sheldon Anthony IO &mdash; Browser-based photo editing with zero uploads.
+  </footer>
+
   <script>
     const upload = document.getElementById("upload");
     const canvasWrapper = document.getElementById("canvasWrapper");
@@ -267,6 +433,11 @@
     const cropBox = document.getElementById("cropBox");
     const cropHint = document.getElementById("cropHint");
     const cropActions = document.getElementById("cropActions");
+
+    const exportFormat = document.getElementById("exportFormat");
+    const exportQuality = document.getElementById("exportQuality");
+    const qualityVal = document.getElementById("qualityVal");
+    const qualityNote = document.getElementById("qualityNote");
 
     const saveBtn = document.getElementById("saveBtn");
     const resetBtn = document.getElementById("resetBtn");
@@ -280,43 +451,113 @@
     const presetBtns = document.querySelectorAll(".preset-btn");
 
     const controls = {
-      brightness: { el: document.getElementById("brightness"), label: document.getElementById("brightnessVal"), unit: "%", def: 100 },
-      contrast:   { el: document.getElementById("contrast"),   label: document.getElementById("contrastVal"),   unit: "%", def: 100 },
-      saturate:   { el: document.getElementById("saturate"),   label: document.getElementById("saturateVal"),   unit: "%", def: 100 },
-      grayscale:  { el: document.getElementById("grayscale"),  label: document.getElementById("grayscaleVal"),  unit: "%", def: 0 },
-      sepia:      { el: document.getElementById("sepia"),      label: document.getElementById("sepiaVal"),      unit: "%", def: 0 },
-      hue:        { el: document.getElementById("hue"),        label: document.getElementById("hueVal"),        unit: "°", def: 0 },
-      blur:       { el: document.getElementById("blur"),       label: document.getElementById("blurVal"),       unit: "px", def: 0 }
+      brightness: { el: document.getElementById("brightness"), label: document.getElementById("brightnessVal"), unit: "%" },
+      contrast:   { el: document.getElementById("contrast"),   label: document.getElementById("contrastVal"),   unit: "%" },
+      saturate:   { el: document.getElementById("saturate"),   label: document.getElementById("saturateVal"),   unit: "%" },
+      grayscale:  { el: document.getElementById("grayscale"),  label: document.getElementById("grayscaleVal"),  unit: "%" },
+      sepia:      { el: document.getElementById("sepia"),      label: document.getElementById("sepiaVal"),      unit: "%" },
+      hue:        { el: document.getElementById("hue"),        label: document.getElementById("hueVal"),        unit: "°" },
+      blur:       { el: document.getElementById("blur"),       label: document.getElementById("blurVal"),       unit: "px" }
     };
 
     const presets = {
-      normal:  { brightness: 100, contrast: 100, saturate: 100, grayscale: 0,   sepia: 0,  hue: 0,   blur: 0 },
-      vintage: { brightness: 105, contrast: 90,  saturate: 80,  grayscale: 10,  sepia: 55, hue: 0,   blur: 0 },
-      bw:      { brightness: 105, contrast: 120, saturate: 0,   grayscale: 100, sepia: 0,  hue: 0,   blur: 0 },
-      vivid:   { brightness: 108, contrast: 115, saturate: 150, grayscale: 0,   sepia: 0,  hue: 0,   blur: 0 },
-      warm:    { brightness: 105, contrast: 105, saturate: 120, grayscale: 0,   sepia: 25, hue: 350, blur: 0 },
-      cool:    { brightness: 100, contrast: 105, saturate: 105, grayscale: 0,   sepia: 0,  hue: 195, blur: 0 }
+      // Essential (6)
+      normal:     { brightness: 100, contrast: 100, saturate: 100, grayscale: 0,   sepia: 0,  hue: 0,   blur: 0 },
+      auto:       { brightness: 106, contrast: 112, saturate: 114, grayscale: 0,   sepia: 0,  hue: 0,   blur: 0 },
+      crisp:      { brightness: 104, contrast: 128, saturate: 118, grayscale: 0,   sepia: 0,  hue: 0,   blur: 0 },
+      vivid:      { brightness: 108, contrast: 116, saturate: 152, grayscale: 0,   sepia: 0,  hue: 0,   blur: 0 },
+      matte:      { brightness: 108, contrast: 84,  saturate: 88,  grayscale: 0,   sepia: 6,  hue: 0,   blur: 0 },
+      punchy:     { brightness: 102, contrast: 135, saturate: 130, grayscale: 0,   sepia: 0,  hue: 0,   blur: 0 },
+
+      // Black & White / Monochrome (6)
+      bw:         { brightness: 105, contrast: 115, saturate: 0,   grayscale: 100, sepia: 0,  hue: 0,   blur: 0 },
+      noir:       { brightness: 92,  contrast: 155, saturate: 0,   grayscale: 100, sepia: 0,  hue: 0,   blur: 0 },
+      silver:     { brightness: 112, contrast: 108, saturate: 0,   grayscale: 100, sepia: 8,  hue: 0,   blur: 0 },
+      fadebw:     { brightness: 110, contrast: 82,  saturate: 0,   grayscale: 100, sepia: 0,  hue: 0,   blur: 0 },
+      dramaticbw: { brightness: 96,  contrast: 145, saturate: 0,   grayscale: 100, sepia: 12, hue: 0,   blur: 0 },
+      sepia:      { brightness: 102, contrast: 108, saturate: 90,  grayscale: 0,   sepia: 85, hue: 0,   blur: 0 },
+
+      // Film & Analog (6)
+      portra:     { brightness: 108, contrast: 96,  saturate: 112, grayscale: 0,   sepia: 16, hue: 355, blur: 0 },
+      kodak:      { brightness: 102, contrast: 122, saturate: 132, grayscale: 0,   sepia: 18, hue: 350, blur: 0 },
+      polaroid:   { brightness: 110, contrast: 92,  saturate: 82,  grayscale: 0,   sepia: 28, hue: 8,   blur: 0 },
+      vintage:    { brightness: 105, contrast: 88,  saturate: 76,  grayscale: 10,  sepia: 52, hue: 0,   blur: 0 },
+      faded:      { brightness: 114, contrast: 80,  saturate: 78,  grayscale: 12,  sepia: 14, hue: 0,   blur: 0 },
+      retro:      { brightness: 104, contrast: 106, saturate: 110, grayscale: 0,   sepia: 40, hue: 342, blur: 0 },
+
+      // Cinema & Mood (6)
+      golden:     { brightness: 106, contrast: 108, saturate: 128, grayscale: 0,   sepia: 26, hue: 348, blur: 0 },
+      arctic:     { brightness: 106, contrast: 110, saturate: 90,  grayscale: 0,   sepia: 0,  hue: 195, blur: 0 },
+      moody:      { brightness: 86,  contrast: 126, saturate: 78,  grayscale: 15,  sepia: 12, hue: 0,   blur: 0 },
+      emerald:    { brightness: 98,  contrast: 114, saturate: 116, grayscale: 0,   sepia: 10, hue: 145, blur: 0 },
+      sunset:     { brightness: 104, contrast: 118, saturate: 140, grayscale: 0,   sepia: 22, hue: 325, blur: 0 },
+      cyber:      { brightness: 100, contrast: 132, saturate: 145, grayscale: 0,   sepia: 0,  hue: 265, blur: 0 },
+
+      // Editorial & Portrait (5)
+      vogue:      { brightness: 110, contrast: 118, saturate: 94,  grayscale: 0,   sepia: 6,  hue: 0,   blur: 0 },
+      highkey:    { brightness: 128, contrast: 108, saturate: 88,  grayscale: 0,   sepia: 0,  hue: 0,   blur: 0 },
+      lowkey:     { brightness: 78,  contrast: 142, saturate: 92,  grayscale: 0,   sepia: 8,  hue: 0,   blur: 0 },
+      bronzed:    { brightness: 104, contrast: 112, saturate: 122, grayscale: 0,   sepia: 32, hue: 350, blur: 0 },
+      airy:       { brightness: 118, contrast: 86,  saturate: 96,  grayscale: 0,   sepia: 8,  hue: 10,  blur: 0 },
+
+      // Street & Urban (5)
+      streetgrit: { brightness: 94,  contrast: 146, saturate: 72,  grayscale: 18,  sepia: 6,  hue: 0,   blur: 0 },
+      tokyo:      { brightness: 96,  contrast: 134, saturate: 148, grayscale: 0,   sepia: 0,  hue: 215, blur: 0 },
+      concrete:   { brightness: 102, contrast: 124, saturate: 42,  grayscale: 38,  sepia: 0,  hue: 0,   blur: 0 },
+      asphalt:    { brightness: 88,  contrast: 138, saturate: 58,  grayscale: 22,  sepia: 10, hue: 190, blur: 0 },
+      neonrain:   { brightness: 92,  contrast: 140, saturate: 158, grayscale: 0,   sepia: 0,  hue: 295, blur: 0 },
+
+      // Landscape & Architecture (5)
+      nordic:     { brightness: 108, contrast: 98,  saturate: 72,  grayscale: 12,  sepia: 0,  hue: 185, blur: 0 },
+      alpine:     { brightness: 106, contrast: 126, saturate: 116, grayscale: 0,   sepia: 0,  hue: 200, blur: 0 },
+      desert:     { brightness: 108, contrast: 112, saturate: 114, grayscale: 0,   sepia: 38, hue: 345, blur: 0 },
+      forest:     { brightness: 94,  contrast: 118, saturate: 108, grayscale: 0,   sepia: 14, hue: 115, blur: 0 },
+      architect:  { brightness: 108, contrast: 132, saturate: 64,  grayscale: 20,  sepia: 0,  hue: 0,   blur: 0 },
+
+      // Commercial & Film Stock (5)
+      cinestill:  { brightness: 98,  contrast: 124, saturate: 126, grayscale: 0,   sepia: 0,  hue: 188, blur: 0 },
+      ektar:      { brightness: 104, contrast: 128, saturate: 144, grayscale: 0,   sepia: 10, hue: 355, blur: 0 },
+      provia:     { brightness: 106, contrast: 116, saturate: 118, grayscale: 0,   sepia: 4,  hue: 180, blur: 0 },
+      ilford:     { brightness: 104, contrast: 136, saturate: 0,   grayscale: 100, sepia: 4,  hue: 0,   blur: 0 },
+      bleach:     { brightness: 96,  contrast: 152, saturate: 48,  grayscale: 28,  sepia: 12, hue: 0,   blur: 0 }
     };
 
-    let originalImage = null;   // Untouched uploaded image for Reset All
-    let workingImage = null;    // Image after any applied crop
-    let originalName = "filtered-photo";
+    let originalImage = null;
+    let workingImage = null;
+    let originalName = "sheldon-anthony-io-photo";
 
-    let rotation = 0;           // 0, 90, 180, 270
-    let flipH = 1;              // 1 or -1
-    let flipV = 1;              // 1 or -1
+    let rotation = 0;
+    let flipH = 1;
+    let flipV = 1;
 
     let cropMode = false;
     let isDragging = false;
     let dragStart = { x: 0, y: 0 };
-    let cropRect = null;        // In CSS pixel coordinates relative to displayed canvas
+    let cropRect = null;
+
+    function updateExportUI() {
+      const mime = exportFormat.value;
+      const hasImage = Boolean(workingImage);
+      const isPNG = mime === "image/png";
+      const extLabel = mime === "image/jpeg" ? "JPEG" : mime === "image/webp" ? "WebP" : "PNG";
+
+      saveBtn.textContent = `Save as ${extLabel}`;
+      exportQuality.disabled = !hasImage || isPNG;
+      qualityVal.textContent = isPNG ? "Lossless" : `${exportQuality.value}%`;
+      qualityNote.textContent = isPNG
+        ? "PNG is lossless — quality slider applies to JPEG & WebP."
+        : mime === "image/jpeg"
+          ? "Higher quality preserves detail; lower reduces file size."
+          : "WebP offers smaller files with transparency support.";
+    }
 
     function setControlsEnabled(enabled) {
       [
         saveBtn, resetBtn, rotateLeftBtn, rotateRightBtn,
-        flipHBtn, flipVBtn, toggleCropBtn, ...presetBtns
+        flipHBtn, flipVBtn, toggleCropBtn, exportFormat, ...presetBtns
       ].forEach((el) => (el.disabled = !enabled));
       for (const key in controls) controls[key].el.disabled = !enabled;
+      updateExportUI();
     }
 
     function getFilterString() {
@@ -358,10 +599,17 @@
       }
     }
 
+    function setActivePresetButton(name) {
+      presetBtns.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.preset === name);
+      });
+    }
+
     function applyPreset(name) {
       const p = presets[name];
       if (!p) return;
       for (const key in p) controls[key].el.value = p[key];
+      setActivePresetButton(name);
       updateLabels();
       render();
     }
@@ -378,12 +626,11 @@
       applyCropBtn.disabled = true;
     }
 
-    // Upload
     upload.addEventListener("change", (e) => {
       const file = e.target.files[0];
       if (!file) return;
 
-      originalName = file.name.replace(/\.[^/.]+$/, "") || "filtered-photo";
+      originalName = file.name.replace(/\.[^/.]+$/, "") || "sheldon-anthony-io-photo";
       const reader = new FileReader();
       reader.onload = (event) => {
         const img = new Image();
@@ -404,7 +651,9 @@
       reader.readAsDataURL(file);
     });
 
-    // Rotate & Flip
+    exportFormat.addEventListener("change", updateExportUI);
+    exportQuality.addEventListener("input", updateExportUI);
+
     rotateLeftBtn.addEventListener("click", () => {
       exitCropMode();
       rotation = (rotation - 90 + 360) % 360;
@@ -429,7 +678,6 @@
       render();
     });
 
-    // Crop mode toggle
     toggleCropBtn.addEventListener("click", () => {
       if (cropMode) {
         exitCropMode();
@@ -470,11 +718,12 @@
       if (!cropMode || !isDragging) return;
       e.preventDefault();
       const pos = getPointerPos(e);
-      const x = Math.min(dragStart.x, pos.x);
-      const y = Math.min(dragStart.y, pos.y);
-      const w = Math.abs(pos.x - dragStart.x);
-      const h = Math.abs(pos.y - dragStart.y);
-      cropRect = { x, y, w, h };
+      cropRect = {
+        x: Math.min(dragStart.x, pos.x),
+        y: Math.min(dragStart.y, pos.y),
+        w: Math.abs(pos.x - dragStart.x),
+        h: Math.abs(pos.y - dragStart.y)
+      };
       updateCropBoxUI();
     }
 
@@ -495,12 +744,10 @@
     canvas.addEventListener("mousedown", startDrag);
     window.addEventListener("mousemove", moveDrag);
     window.addEventListener("mouseup", endDrag);
-
     canvas.addEventListener("touchstart", startDrag, { passive: false });
     window.addEventListener("touchmove", moveDrag, { passive: false });
     window.addEventListener("touchend", endDrag);
 
-    // Apply Crop (bakes current rotation/flip + crop, keeps filters editable)
     applyCropBtn.addEventListener("click", () => {
       if (!cropRect || cropRect.w <= 10 || cropRect.h <= 10) return;
 
@@ -513,8 +760,6 @@
       const sw = Math.round(cropRect.w * scaleX);
       const sh = Math.round(cropRect.h * scaleY);
 
-      // Draw current transform without filters so sliders stay non-destructive
-      const isSwapped = rotation % 180 !== 0;
       const origW = workingImage.naturalWidth || workingImage.width;
       const origH = workingImage.naturalHeight || workingImage.height;
 
@@ -527,7 +772,6 @@
       tCtx.scale(flipH, flipV);
       tCtx.drawImage(workingImage, -origW / 2, -origH / 2, origW, origH);
 
-      // Extract cropped region
       const croppedCanvas = document.createElement("canvas");
       croppedCanvas.width = sw;
       croppedCanvas.height = sh;
@@ -545,9 +789,9 @@
       croppedImg.src = croppedCanvas.toDataURL("image/png");
     });
 
-    // Filters & Presets
     for (const key in controls) {
       controls[key].el.addEventListener("input", () => {
+        setActivePresetButton(null);
         updateLabels();
         render();
       });
@@ -557,7 +801,6 @@
       btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
     });
 
-    // Reset All
     resetBtn.addEventListener("click", () => {
       if (!originalImage) return;
       workingImage = originalImage;
@@ -568,14 +811,34 @@
       applyPreset("normal");
     });
 
-    // Save
     saveBtn.addEventListener("click", () => {
       if (!workingImage) return;
       exitCropMode();
       render();
+
+      const mime = exportFormat.value;
+      const quality = Number(exportQuality.value) / 100;
+      const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+
+      let outputCanvas = canvas;
+      if (mime === "image/jpeg") {
+        // Fill white background so transparent pixels don't turn black in JPEG
+        outputCanvas = document.createElement("canvas");
+        outputCanvas.width = canvas.width;
+        outputCanvas.height = canvas.height;
+        const oCtx = outputCanvas.getContext("2d");
+        oCtx.fillStyle = "#ffffff";
+        oCtx.fillRect(0, 0, outputCanvas.width, outputCanvas.height);
+        oCtx.drawImage(canvas, 0, 0);
+      }
+
+      const dataUrl = mime === "image/png"
+        ? outputCanvas.toDataURL(mime)
+        : outputCanvas.toDataURL(mime, quality);
+
       const link = document.createElement("a");
-      link.download = `${originalName}-edited.png`;
-      link.href = canvas.toDataURL("image/png");
+      link.download = `${originalName}-SA-IO.${ext}`;
+      link.href = dataUrl;
       link.click();
     });
   </script>
