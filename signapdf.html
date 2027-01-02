@@ -11,7 +11,6 @@
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
-    /* === SHELDON ANTHONY IO THEME VARIABLES === */
     :root {
       --bg: #0b0d12;
       --bg-elevated: #121620;
@@ -20,8 +19,8 @@
       --border-hover: #384359;
       --accent: #38bdf8;
       --accent-hover: #0ea5e9;
-      --base-blue: #0052ff;
-      --base-blue-hover: #0045d8;
+      --btc-orange: #f7931a;
+      --btc-orange-hover: #e08212;
       --signed: #22c55e;
       --danger: #f87171;
       --text: #f1f5f9;
@@ -106,16 +105,17 @@
       border-color: var(--accent-hover);
     }
 
-    button.web3-btn {
-      background: var(--base-blue);
-      border-color: var(--base-blue);
-      color: #ffffff;
-      font-weight: 600;
+    .btc-btn {
+      background: var(--btc-orange);
+      border-color: var(--btc-orange);
+      color: #0b0d12;
+      font-weight: 700;
       justify-content: center;
+      text-decoration: none;
     }
-    button.web3-btn:hover:not(:disabled) {
-      background: var(--base-blue-hover);
-      border-color: var(--base-blue-hover);
+    .btc-btn:hover {
+      background: var(--btc-orange-hover);
+      border-color: var(--btc-orange-hover);
     }
 
     button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -243,7 +243,7 @@
       outline: none;
     }
     .type-controls input { flex: 1; }
-    .addr-input { width: 100%; font-family: var(--font-mono); font-size: 12px; }
+    .addr-input { width: 100%; font-family: var(--font-mono); font-size: 11px; }
     .type-controls input:focus, .type-controls select:focus { border-color: var(--accent); }
 
     .cursive-preview {
@@ -296,9 +296,9 @@
 
     .price-pill {
       display: inline-block;
-      background: rgba(0, 82, 255, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--text);
+      background: rgba(247, 147, 26, 0.14);
+      border: 1px solid rgba(247, 147, 26, 0.45);
+      color: var(--btc-orange);
       padding: 6px 14px;
       border-radius: 999px;
       font-family: var(--font-mono);
@@ -316,33 +316,18 @@
       font-size: 12px;
       font-family: var(--font-mono);
       min-height: 18px;
-      margin: 8px 0 12px;
+      margin: 10px 0 12px;
       color: var(--accent);
     }
     .pay-status.error { color: var(--danger); }
+    .pay-status.success { color: var(--signed); }
 
     .qr-wrap {
       display: inline-block;
       background: #ffffff;
       padding: 10px;
       border-radius: 10px;
-      margin: 6px 0 12px;
-    }
-
-    .divider {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--muted);
-      font-size: 11px;
-      font-family: var(--font-mono);
-      margin: 14px 0 10px;
-    }
-    .divider::before, .divider::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border);
+      margin: 4px 0 12px;
     }
 
     .empty-state {
@@ -452,35 +437,32 @@
     </div>
   </div>
 
-  <!-- Web3 Payment Modal (USDC on Base) -->
-  <div class="modal-backdrop" id="web3Modal">
+  <!-- Bitcoin Payment Modal -->
+  <div class="modal-backdrop" id="btcModal">
     <div class="modal" style="max-width:460px; text-align:center;">
-      <h3>Pay with USDC on Base</h3>
-      <div class="price-pill" id="web3PriceLabel">$3.00 USDC</div>
+      <h3>Send Bitcoin to Save PDF</h3>
+      <div class="price-pill" id="btcAmountLabel">0.00005 BTC (5,000 sats)</div>
       <p class="pay-msg">
-        Connect MetaMask, Coinbase Wallet, or any EVM wallet to send directly on the <strong>Base</strong> network (gas &lt; $0.01).
+        Scan the QR code or send BTC to the address below. Your signed PDF will download automatically once the incoming transaction is detected.
       </p>
 
-      <button type="button" id="connectPayBtn" class="web3-btn" style="width:100%;">
-        Connect Wallet &amp; Pay $3.00 USDC
-      </button>
+      <div class="qr-wrap" id="btcQr"></div>
 
-      <div class="pay-status" id="web3Status"></div>
-
-      <div class="divider">OR SCAN WITH MOBILE WALLET</div>
-
-      <div class="qr-wrap" id="web3Qr"></div>
-
-      <div style="display:flex; gap:6px; margin-bottom:14px;">
-        <input type="text" id="web3AddressDisplay" class="addr-input" readonly />
-        <button type="button" id="copyWeb3Btn">Copy</button>
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <input type="text" id="btcAddressDisplay" class="addr-input" readonly />
+        <button type="button" id="copyBtcBtn">Copy</button>
       </div>
 
+      <div class="pay-status" id="btcStatus"></div>
+
       <div style="display:flex; flex-direction:column; gap:8px;">
-        <button type="button" id="manualUnlockBtn" class="primary" style="justify-content:center;">
-          I've Sent Payment — Save Signed PDF
+        <a id="btcWalletLink" class="file-label btc-btn">
+          Open in Bitcoin Wallet
+        </a>
+        <button type="button" id="btcVerifyBtn" class="primary" style="justify-content:center;">
+          Check Payment Now
         </button>
-        <button type="button" id="web3CancelBtn" style="justify-content:center;">
+        <button type="button" id="btcCancelBtn" style="justify-content:center;">
           Cancel
         </button>
       </div>
@@ -488,13 +470,18 @@
   </div>
 
   <script>
-    // === WEB3 CONFIG (Replace with your Base/Ethereum wallet address) ===
-    const RECEIVING_WALLET_ADDRESS = "0xce317961cE0C648b5B2547Dc2Bcee9167a3a885b";
-    const PAYMENT_AMOUNT_USDC = "3.00"; // Amount in USDC (6 decimals)
+    // === BITCOIN CONFIG ===
+    const BTC_ADDRESS = "bc1qpa9fy0c49fswhmkjn7dcpk9pkak3j5hkvq2djx";
+    const BTC_AMOUNT = "0.00005"; // 0.00005 BTC = 5,000 sats
+    const BTC_MIN_SATS = Math.round(parseFloat(BTC_AMOUNT) * 1e8);
+    const BTC_LABEL = "Sheldon Anthony IO";
+    const BTC_MESSAGE = "Signed PDF";
 
-    // Base Mainnet constants
-    const BASE_CHAIN_ID_HEX = "0x2105"; // 8453
-    const BASE_USDC_CONTRACT = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+    // Free public Esplora-compatible APIs (automatic failover, no API key needed)
+    const BTC_APIS = [
+      "https://mempool.space/api",
+      "https://blockstream.info/api",
+    ];
 
     document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -521,15 +508,15 @@
     const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
     const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
 
-    const web3Modal = document.getElementById("web3Modal");
-    const web3PriceLabel = document.getElementById("web3PriceLabel");
-    const web3Status = document.getElementById("web3Status");
-    const web3QrEl = document.getElementById("web3Qr");
-    const web3AddressDisplay = document.getElementById("web3AddressDisplay");
-    const connectPayBtn = document.getElementById("connectPayBtn");
-    const copyWeb3Btn = document.getElementById("copyWeb3Btn");
-    const manualUnlockBtn = document.getElementById("manualUnlockBtn");
-    const web3CancelBtn = document.getElementById("web3CancelBtn");
+    const btcModal = document.getElementById("btcModal");
+    const btcAmountLabel = document.getElementById("btcAmountLabel");
+    const btcAddressDisplay = document.getElementById("btcAddressDisplay");
+    const btcWalletLink = document.getElementById("btcWalletLink");
+    const btcQrEl = document.getElementById("btcQr");
+    const btcStatus = document.getElementById("btcStatus");
+    const copyBtcBtn = document.getElementById("copyBtcBtn");
+    const btcVerifyBtn = document.getElementById("btcVerifyBtn");
+    const btcCancelBtn = document.getElementById("btcCancelBtn");
 
     const sigPad = document.getElementById("sigPad");
     const padCtx = sigPad.getContext("2d");
@@ -554,6 +541,9 @@
     let drawing = false;
     let hasStroke = false;
     let uploadedPngDataUrl = null;
+
+    let baselineTxIds = new Set();
+    let btcPollTimer = null;
 
     padCtx.lineWidth = 3;
     padCtx.lineCap = "round";
@@ -791,7 +781,6 @@
         addBoxBtn.disabled = false;
         saveDesktopBtn.disabled = false;
 
-        // Render pages only — zero automatic signature detection
         for (let p = 1; p <= pdfDoc.numPages; p++) {
           const page = await pdfDoc.getPage(p);
           const viewport = page.getViewport({ scale: 1.35 });
@@ -1013,63 +1002,100 @@
       }
     }
 
-    // === WEB3 PAYMENT GATE LOGIC (ERC-20 USDC on Base) ===
-    function setWeb3Status(msg, isError = false) {
-      web3Status.textContent = msg;
-      web3Status.classList.toggle("error", isError);
+    // === BITCOIN PAYMENT TRACKING (mempool.space + blockstream.info) ===
+    function setBtcStatus(msg, type = "info") {
+      btcStatus.textContent = msg;
+      btcStatus.className = "pay-status" + (type === "error" ? " error" : type === "success" ? " success" : "");
     }
 
-    function encodeErc20Transfer(toAddress, amountBigInt) {
-      // Function selector for transfer(address,uint256): 0xa9059cbb
-      const methodId = "a9059cbb";
-      const paddedAddr = toAddress.toLowerCase().replace(/^0x/, "").padStart(64, "0");
-      const paddedAmount = amountBigInt.toString(16).padStart(64, "0");
-      return "0x" + methodId + paddedAddr + paddedAmount;
-    }
-
-    function openWeb3Modal() {
-      web3PriceLabel.textContent = `$${PAYMENT_AMOUNT_USDC} USDC`;
-      connectPayBtn.textContent = `Connect Wallet & Pay $${PAYMENT_AMOUNT_USDC} USDC`;
-      web3AddressDisplay.value = RECEIVING_WALLET_ADDRESS;
-      setWeb3Status("");
-
-      const usdcUnits = BigInt(Math.round(parseFloat(PAYMENT_AMOUNT_USDC) * 1e6));
-      const eip681Uri =
-        `ethereum:${BASE_USDC_CONTRACT}@8453/transfer?address=${RECEIVING_WALLET_ADDRESS}&uint256=${usdcUnits.toString()}`;
-
-      web3QrEl.innerHTML = "";
-      if (typeof QRCode !== "undefined") {
-        new QRCode(web3QrEl, { text: eip681Uri, width: 164, height: 164 });
+    function stopBtcPolling() {
+      if (btcPollTimer) {
+        clearInterval(btcPollTimer);
+        btcPollTimer = null;
       }
-
-      web3Modal.classList.add("open");
     }
 
-    async function ensureBaseNetwork() {
-      try {
-        await window.ethereum.request({
-          method: "wallet_switchEthereumChain",
-          params: [{ chainId: BASE_CHAIN_ID_HEX }],
-        });
-      } catch (switchErr) {
-        // Chain not yet added to wallet -> add Base Mainnet
-        if (switchErr.code === 4902) {
-          await window.ethereum.request({
-            method: "wallet_addEthereumChain",
-            params: [
-              {
-                chainId: BASE_CHAIN_ID_HEX,
-                chainName: "Base",
-                nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
-                rpcUrls: ["https://mainnet.base.org"],
-                blockExplorerUrls: ["https://basescan.org"],
-              },
-            ],
-          });
-        } else {
-          throw switchErr;
+    async function fetchAddressTxs(address) {
+      let lastError = null;
+      for (const base of BTC_APIS) {
+        try {
+          const res = await fetch(`${base}/address/${address}/txs`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`${base} HTTP ${res.status}`);
+          return await res.json();
+        } catch (err) {
+          lastError = err;
         }
       }
+      throw lastError || new Error("Unable to reach Bitcoin network APIs.");
+    }
+
+    async function checkIncomingBtc(manual = false) {
+      if (hasPaid) return true;
+      try {
+        const txs = await fetchAddressTxs(BTC_ADDRESS);
+        const matchedTx = txs.find((tx) => {
+          if (baselineTxIds.has(tx.txid)) return false;
+          return (tx.vout || []).some(
+            (out) =>
+              out.scriptpubkey_address === BTC_ADDRESS &&
+              out.value >= BTC_MIN_SATS
+          );
+        });
+
+        if (matchedTx) {
+          stopBtcPolling();
+          hasPaid = true;
+          setBtcStatus(`Payment detected! TX: ${matchedTx.txid.slice(0, 12)}...`, "success");
+          setStatus(`Bitcoin payment verified (TX: ${matchedTx.txid.slice(0, 10)}...)`);
+          setTimeout(async () => {
+            btcModal.classList.remove("open");
+            await performPdfSave();
+          }, 800);
+          return true;
+        }
+
+        if (manual) {
+          setBtcStatus("No new payment detected yet. Still listening...", "info");
+        }
+      } catch (err) {
+        if (manual) {
+          setBtcStatus(err.message || "Error checking Bitcoin network.", "error");
+        }
+      }
+      return false;
+    }
+
+    async function openBtcModal() {
+      stopBtcPolling();
+      btcAmountLabel.textContent = `${BTC_AMOUNT} BTC (${BTC_MIN_SATS.toLocaleString()} sats)`;
+      btcAddressDisplay.value = BTC_ADDRESS;
+
+      const params = new URLSearchParams({
+        amount: BTC_AMOUNT,
+        label: BTC_LABEL,
+        message: BTC_MESSAGE,
+      });
+      const uri = `bitcoin:${BTC_ADDRESS}?${params.toString()}`;
+      btcWalletLink.href = uri;
+
+      btcQrEl.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(btcQrEl, { text: uri, width: 170, height: 170 });
+      }
+
+      btcModal.classList.add("open");
+      setBtcStatus("Initializing Bitcoin payment tracker...");
+
+      baselineTxIds = new Set();
+      try {
+        const existingTxs = await fetchAddressTxs(BTC_ADDRESS);
+        existingTxs.forEach((tx) => baselineTxIds.add(tx.txid));
+        setBtcStatus("Listening on Bitcoin network for your payment...");
+      } catch (err) {
+        setBtcStatus("API temporarily unavailable. Click 'Check Payment Now' after sending.", "error");
+      }
+
+      btcPollTimer = setInterval(() => checkIncomingBtc(false), 6000);
     }
 
     saveDesktopBtn.addEventListener("click", () => {
@@ -1077,72 +1103,13 @@
       if (hasPaid) {
         performPdfSave();
       } else {
-        openWeb3Modal();
+        openBtcModal();
       }
     });
 
-    connectPayBtn.addEventListener("click", async () => {
-      if (!/^0x[a-fA-F0-9]{40}$/.test(RECEIVING_WALLET_ADDRESS)) {
-        setWeb3Status("Set a valid RECEIVING_WALLET_ADDRESS in the code first.", true);
-        return;
-      }
-
-      if (typeof window.ethereum === "undefined") {
-        setWeb3Status("No wallet extension found. Install MetaMask/Coinbase Wallet or scan the QR below.", true);
-        return;
-      }
-
-      connectPayBtn.disabled = true;
+    copyBtcBtn.addEventListener("click", async () => {
       try {
-        setWeb3Status("Requesting wallet connection...");
-        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
-        const from = accounts[0];
-
-        setWeb3Status("Switching to Base network...");
-        await ensureBaseNetwork();
-
-        const usdcUnits = BigInt(Math.round(parseFloat(PAYMENT_AMOUNT_USDC) * 1e6));
-        const data = encodeErc20Transfer(RECEIVING_WALLET_ADDRESS, usdcUnits);
-
-        setWeb3Status("Confirm transaction in your wallet...");
-        const txHash = await window.ethereum.request({
-          method: "eth_sendTransaction",
-          params: [
-            {
-              from,
-              to: BASE_USDC_CONTRACT,
-              data,
-            },
-          ],
-        });
-
-        hasPaid = true;
-        web3Modal.classList.remove("open");
-        setStatus(`USDC payment sent (TX: ${txHash.slice(0, 10)}...)`);
-        await performPdfSave();
-      } catch (err) {
-        setWeb3Status(err?.message || "Transaction cancelled or failed.", true);
-      } finally {
-        connectPayBtn.disabled = false;
+        await navigator.clipboard.writeText(BTC_ADDRESS);
+        copyBtcBtn.textContent = "Copied!";
+        setTimeout(() => { copyBtcBtn.textContent = "Copy"; }, 1500);
       }
-    });
-
-    copyWeb3Btn.addEventListener("click", async () => {
-      await navigator.clipboard.writeText(RECEIVING_WALLET_ADDRESS);
-      copyWeb3Btn.textContent = "Copied!";
-      setTimeout(() => { copyWeb3Btn.textContent = "Copy"; }, 1500);
-    });
-
-    manualUnlockBtn.addEventListener("click", async () => {
-      hasPaid = true;
-      web3Modal.classList.remove("open");
-      setStatus("Payment confirmed — saving PDF...");
-      await performPdfSave();
-    });
-
-    web3CancelBtn.addEventListener("click", () => {
-      web3Modal.classList.remove("open");
-    });
-  </script>
-</body>
-</html>
