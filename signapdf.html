@@ -1112,4 +1112,24 @@
         await navigator.clipboard.writeText(BTC_ADDRESS);
         copyBtcBtn.textContent = "Copied!";
         setTimeout(() => { copyBtcBtn.textContent = "Copy"; }, 1500);
+      } catch (_) {
+        btcAddressDisplay.select();
+        document.execCommand("copy");
       }
+    });
+
+    btcVerifyBtn.addEventListener("click", async () => {
+      btcVerifyBtn.disabled = true;
+      btcVerifyBtn.textContent = "Checking Bitcoin network...";
+      await checkIncomingBtc(true);
+      btcVerifyBtn.disabled = false;
+      btcVerifyBtn.textContent = "Check Payment Now";
+    });
+
+    btcCancelBtn.addEventListener("click", () => {
+      stopBtcPolling();
+      btcModal.classList.remove("open");
+    });
+  </script>
+</body>
+</html>
